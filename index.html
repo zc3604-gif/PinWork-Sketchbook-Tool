@@ -12,7 +12,9 @@
   <header class="header">
     <div class="brand">
       <a class="mark" href="./index.html" aria-label="PinWork home">
-        
+        <button id="googleLogin">
+  Sign in with Google
+</button>
         <img src="./assets/BlackDisc.svg" alt="">
         <img src="./assets/PinterestP.svg" alt="">
       </a>
@@ -61,5 +63,18 @@
     <p>Reddish bubbles form delicate cellular patterns and marbled textures.</p>
   </dialog>
   <footer class="site-footer"><a href="./privacy.html">Privacy Policy</a></footer>
+  <script type="module" src="./firebase.js"></script>
+  <script type="module">
+  import { loginWithGoogle } from "./firebase.js";
+
+  document.getElementById("googleLogin")
+    .addEventListener("click", async () => {
+      try {
+        await loginWithGoogle();
+      } catch (error) {
+        console.error(error);
+      }
+    });
+</script>
 </body>
 </html>
