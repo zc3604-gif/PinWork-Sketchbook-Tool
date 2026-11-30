@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PinWork</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./script.js" defer></script>
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <a class="mark" href="./index.html" aria-label="PinWork home">
+        
+        <img src="./assets/BlackDisc.svg" alt="">
+        <img src="./assets/PinterestP.svg" alt="">
+      </a>
+      <span class="brand-title">My Sketchbook</span>
+    </div>
+    <div class="header-actions">
+      <div class="account">
+        <button class="account-toggle" type="button" aria-label="Account menu" aria-expanded="false" aria-controls="account-panel">
+          <img class="avatar" src="./assets/YourProfile.jpg" alt="">
+          <img src="./assets/AccountMenu.svg" alt="">
+        </button>
+        <div class="account-panel" id="account-panel" hidden>
+          <button type="button" id="go-home">Home</button>
+          <a href="./sketchbook-collection.html">Sketchbook Collection</a>
+          <a href="./pinimage.html">Pinimage</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="home">
+    <h1 class="wordmark">PinWork</h1>
+    <form class="hero-start" action="./explore.html"><button class="pill start" type="submit">Start SketchBook</button></form>
+    <form class="search" role="search">
+      <button type="submit" aria-label="Search"><img src="./assets/SearchIcon.svg" alt=""></button>
+      <input type="search" id="pin-search" aria-label="Search stacks" placeholder="Tell Us What You Looking for...">
+    </form>
+    <p class="search-status" role="status" hidden></p>
+
+    <section class="featured" id="stacks" aria-label="Featured stack">
+      <a class="explore" href="#featured-pin">Explore Your Stacks</a>
+      <button class="stack" id="featured-pin" type="button" data-open-pin aria-label="Open featured pin">
+        <span class="outline outline-back" aria-hidden="true"></span>
+        <span class="outline outline-middle" aria-hidden="true"></span>
+        <span class="outline outline-front" aria-hidden="true"></span>
+        <span class="pin-image featured-image">
+          <img src="./assets/IdeaPhotograph.jpg" alt="Reddish bubbles forming cellular patterns">
+        </span>
+        <span class="stack-copy">
+          <span>Reddish bubbles  delicate cellular patterns, a dreamy blend of organic abstraction and biomorphic aesthetics, echoed in vascular lines and marbled textures.</span>
+          <span>#OrganicAbstract #Biomorphic #TextureInspiration</span>
+        </span>
+      </button>
+    </section>
+  </main>
+
+  <dialog class="pin-dialog" aria-labelledby="pin-title">
+    <form method="dialog"><button class="pill">Close</button></form>
+    <div class="pin-image featured-image">
+      <img src="./assets/IdeaPhotograph.jpg" alt="Reddish bubbles forming cellular patterns">
+    </div>
+    <h2 id="pin-title">Organic abstraction</h2>
+    <p>Reddish bubbles form delicate cellular patterns and marbled textures.</p>
+  </dialog>
+  <footer class="site-footer"><a href="./privacy.html">Privacy Policy</a></footer>
+</body>
+</html>
