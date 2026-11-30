@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 
-import { getAuth } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
@@ -70,3 +70,22 @@ async function loginWithGoogle() {
 }
 
 export { loginWithGoogle };
+const logoutButton = document.querySelector('[data-google-logout]');
+if (logoutButton) {
+  const loginButton = document.querySelector('#googleLogin');
+  onAuthStateChanged(auth, user => {
+    logoutButton.hidden = !user;
+    if (loginButton) loginButton.hidden = Boolean(user);
+  });
+
+  logoutButton.addEventListener('click', async () => {
+    logoutButton.disabled = true;
+    try {
+      await signOut(auth);
+    } catch (error) {
+      console.error('Could not log out.', error);
+    } finally {
+      logoutButton.disabled = false;
+    }
+  });
+}
