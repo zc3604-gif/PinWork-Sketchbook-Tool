@@ -1,3 +1,5 @@
+import { sketchbookStorage } from './sketchbook-storage.js';
+
 const isEmbedded = document.documentElement.classList.contains('collection-embedded');
 const grid = document.querySelector('.notebook-grid');
 const addCard = grid.querySelector('.add-book-card');
@@ -170,6 +172,6 @@ search.addEventListener('input', filterBooks);
 
 if (isEmbedded) {
   window.addEventListener('storage', event => {
-    if (event.key === 'pinwork.sketchbooks.v1') window.location.reload();
+    if (sketchbookStorage.isStorageEvent(event)) window.location.reload();
   });
 }

@@ -1,3 +1,5 @@
+import { sketchbookStorage } from './sketchbook-storage.js';
+
 const imageSearch = document.querySelector('.pinimage-search');
 const imageQuery = imageSearch.elements.q;
 const imageResults = document.querySelector('.pinimage-results');

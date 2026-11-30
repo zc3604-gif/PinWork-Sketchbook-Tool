@@ -1,0 +1,30 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == userId;
+      }
+
+      allow read, create, update: if isOwner();
+
+      match /sketchbooks/{bookId} {
+        function validBook() {
+          let book = request.resource.data;
+          return book.id == bookId && (
+            (book.keys().hasOnly(['id', 'deleted']) && book.deleted == true) ||
+            (!book.keys().hasAny(['deleted']) &&
+             book.title is string && book.ideas is list && book.images is list)
+          );
+        }
+
+        allow read: if isOwner();
+        allow create: if isOwner() && validBook();
+        // Keep only the ID and deletion marker so stale editors cannot restore deleted books.
+        allow update: if isOwner() && validBook() &&
+          (!resource.data.keys().hasAny(['deleted']) || request.resource.data.keys().hasAny(['deleted']));
+      }
+    }
+  }
+}

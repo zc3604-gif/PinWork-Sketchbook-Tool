@@ -1,5 +1,56 @@
-const sketchbookStorage = (() => {
-  const key = 'pinwork.sketchbooks.v1';
+export const sketchbookStorage = (() => {
+  let key = 'pinwork.sketchbooks.v1';
+  let lastOpenedKey = 'pinwork.lastSketchbook.v1';
+  let writeCloud;
+
+  async function initialize() {
+    try {
+      const [{ auth, db }, firestore] = await Promise.all([
+        import('./firebase.js'),
+        import('https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js'),
+      ]);
+      await auth.authStateReady();
+      const userId = auth.currentUser?.uid;
+
+      auth.onAuthStateChanged(user => {
+        if (user?.uid !== userId) location.reload();
+      });
+      if (!userId) return;
+
+      key += ':' + userId;
+      lastOpenedKey += ':' + userId;
+      const books = firestore.collection(db, 'users', userId, 'sketchbooks');
+      writeCloud = book => firestore.setDoc(firestore.doc(books, book.id), book);
+
+      const beforeLoad = new Map(records().map(book => [book.id, JSON.stringify(book)]));
+      const snapshot = await firestore.getDocs(books);
+      if (snapshot.metadata.fromCache) return;
+
+      const loaded = new Map(snapshot.docs.map(doc => [doc.id, { ...doc.data(), id: doc.id }]));
+      // Keep edits another PinWork tab or frame made while this query was running.
+      const current = records();
+      for (const book of current) {
+        if (beforeLoad.get(book.id) !== JSON.stringify(book)) loaded.set(book.id, book);
+      }
+      const ordered = current.flatMap(book => {
+        const saved = loaded.get(book.id);
+        loaded.delete(book.id);
+        return saved ? [saved] : [];
+      });
+      cache([...ordered, ...loaded.values()]);
+    } catch (error) {
+      console.error('Could not load sketchbooks from Firestore.', error);
+    }
+  }
+
+  function cache(books) {
+    const serialized = JSON.stringify(books);
+    if (localStorage.getItem(key) !== serialized) localStorage.setItem(key, serialized);
+  }
+
+  function isStorageEvent(event) {
+    return event.key === key;
+  }
   const defaults = [
     {
       "id": "4009bea7-8e9e-49ff-ad86-179b7fcfb9bf",
@@ -88,7 +139,13 @@ const sketchbookStorage = (() => {
       const index = books.findIndex(existing => existing.id === book.id);
       if (index === -1) books.push(book);
       else books[index] = book;
-      localStorage.setItem(key, JSON.stringify(books));
+      cache(books);
+      if (writeCloud) {
+        // Use the same JSON-safe data as the browser copy.
+        writeCloud(JSON.parse(JSON.stringify(book))).catch(error => {
+          console.error('Could not sync sketchbook to Firestore.', error);
+        });
+      }
       return true;
     } catch (error) {
       console.error('Could not save sketchbook locally.', error);
@@ -139,12 +196,14 @@ const sketchbookStorage = (() => {
   }
 
   function remember(id) {
-    try { localStorage.setItem('pinwork.lastSketchbook.v1', id); } catch {}
+    try { localStorage.setItem(lastOpenedKey, id); } catch {}
   }
 
   function lastOpened() {
-    try { return localStorage.getItem('pinwork.lastSketchbook.v1'); } catch { return null; }
+    try { return localStorage.getItem(lastOpenedKey); } catch { return null; }
   }
 
-  return { read, save, create, remove, isDeleted, list, addImage, removeImage, remember, lastOpened };
+  return { initialize, isStorageEvent, read, save, create, remove, isDeleted, list, addImage, removeImage, remember, lastOpened };
 })();
+
+await sketchbookStorage.initialize();

@@ -1,3 +1,5 @@
+import { sketchbookStorage } from './sketchbook-storage.js';
+
 const account = document.querySelector('.account');
 const accountToggle = account.querySelector('.account-toggle');
 const accountPanel = document.querySelector('#account-panel');
@@ -405,7 +407,7 @@ if (editorOnly) {
   }
 
   window.addEventListener('storage', event => {
-    if (event.key === 'pinwork.sketchbooks.v1') refreshEmbeddedImages();
+    if (sketchbookStorage.isStorageEvent(event)) refreshEmbeddedImages();
   });
   window.addEventListener('message', event => {
     const origin = location.protocol === 'file:' ? 'null' : location.origin;
