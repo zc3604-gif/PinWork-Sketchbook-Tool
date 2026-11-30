@@ -5,67 +5,70 @@ const template = document.querySelector('#notebook-template');
 const search = document.querySelector('.collection-search');
 const status = document.querySelector('.collection-status');
 const notebookWindow = document.querySelector('.notebook-window');
-const notebookWindowTitle = notebookWindow.querySelector('h2');
-const notebookContent = notebookWindow.querySelector('.notebook-window-content');
-const resume = notebookWindow.querySelector('.notebook-resume');
+const notebookEditor = notebookWindow.querySelector('.notebook-window-editor');
 
-function showNotebook(book) {
+const shareButton = document.querySelector('#share-sketchbook');
+const sharePanel = document.querySelector('.notebook-share-link');
+const shareField = sharePanel.querySelector('input');
+const shareStatus = sharePanel.querySelector('.notebook-share-status');
+let sharedBookId;
+
+shareButton.addEventListener('click', async () => {
+  const book = sketchbookStorage.read().find(entry => entry.id === sharedBookId);
+  if (!book) return;
+
+  const snapshot = {
+    title: book.title,
+    ideas: book.ideas.map(({ title, text }) => ({ title, text })),
+    images: (book.images ?? []).map(({ title, thumbnail, source, credit, license, licenseUrl }) =>
+      ({ title, thumbnail, source, credit, license, licenseUrl })),
+  };
+  const url = new URL('./sketchbook-share.html', location.href);
+  url.hash = new URLSearchParams({ book: JSON.stringify(snapshot) }).toString();
+  sharePanel.hidden = false;
+  shareField.hidden = url.href.length > 16000;
+  if (shareField.hidden) {
+    shareStatus.textContent = 'This sketchbook is too large for a share link.';
+    return;
+  }
+
+  shareField.value = url.href;
+  if (location.protocol === 'file:') {
+    shareField.focus();
+    shareField.select();
+    shareStatus.textContent = 'Local preview link. Create a new link from the published site to share it.';
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(url.href);
+    if (shareField.value === url.href) shareStatus.textContent = 'Link copied. Anyone with it can view this snapshot.';
+  } catch {
+    if (shareField.value !== url.href) return;
+    shareField.focus();
+    shareField.select();
+    shareStatus.textContent = 'Copy the selected link to share this snapshot.';
+  }
+});
+
+function showNotebook(book, onClose) {
   const saved = sketchbookStorage.read().find(entry => entry.id === book.id) ?? book;
-  notebookWindowTitle.textContent = saved.title;
-  notebookContent.replaceChildren();
-  if (saved.ideas.length) {
-    const list = document.createElement('ul');
-    for (const idea of saved.ideas) {
-      const item = document.createElement('li');
-      const title = document.createElement('strong');
-      title.textContent = idea.title;
-      item.append(title);
-      const note = document.createElement('textarea');
-      note.className = 'notebook-window-note';
-      note.rows = 1;
-      note.value = idea.text;
-      note.setAttribute('aria-label', 'Note for ' + idea.title);
-      note.addEventListener('input', () => {
-        const latest = sketchbookStorage.read().find(entry => entry.id === saved.id);
-        const latestIdea = latest?.ideas.find(entry => (entry.key ?? entry.title.toLowerCase()) === (idea.key ?? idea.title.toLowerCase()));
-        if (!latestIdea) return;
-        latestIdea.text = note.value;
-        sketchbookStorage.save(latest);
-      });
-      item.append(note);
-      list.append(item);
-    }
-    notebookContent.append(list);
-  }
-  if (saved.images?.length) {
-    const gallery = document.createElement('ul');
-    gallery.className = 'notebook-image-grid';
-    gallery.setAttribute('aria-label', 'Saved images');
-    for (const image of saved.images) {
-      const item = document.createElement('li');
-      const link = document.createElement('a');
-      link.href = image.source;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      const thumbnail = document.createElement('img');
-      thumbnail.src = image.thumbnail;
-      thumbnail.alt = image.title;
-      thumbnail.loading = 'lazy';
-      link.append(thumbnail);
-      const credit = document.createElement('p');
-      credit.textContent = image.title + ' · ' + image.credit;
-      if (image.license) {
-        const license = document.createElement(image.licenseUrl ? 'a' : 'span');
-        license.textContent = image.license;
-        if (image.licenseUrl) license.href = image.licenseUrl;
-        credit.append(' · ', license);
-      }
-      item.append(link, credit);
-      gallery.append(item);
-    }
-    notebookContent.append(gallery);
-  }
-  resume.href = './explore.html?book=' + encodeURIComponent(saved.id);
+  const url = new URL('./explore.html', location.href);
+  url.searchParams.set('editor', '1');
+  url.searchParams.set('view', 'collection');
+  url.searchParams.set('book', saved.id);
+  sketchbookStorage.remember(saved.id);
+  sharedBookId = saved.id;
+  sharePanel.hidden = true;
+  shareField.value = '';
+  shareStatus.textContent = '';
+  notebookWindow.setAttribute('aria-label', saved.title);
+  notebookEditor.src = url.href;
+  notebookWindow.addEventListener('close', () => {
+    notebookEditor.removeAttribute('src');
+    sharedBookId = undefined;
+    shareField.value = '';
+    onClose(sketchbookStorage.read().find(entry => entry.id === saved.id));
+  }, { once: true });
   notebookWindow.showModal();
 }
 
@@ -105,7 +108,12 @@ function addBook(book, { alternatePencil = false } = {}) {
       const targetOrigin = location.protocol === 'file:' ? '*' : location.origin;
       window.parent.postMessage({ type: 'pinwork:open-book', id: book.id }, targetOrigin);
     } else {
-      showNotebook(book);
+      showNotebook(book, saved => {
+        if (!saved) return;
+        Object.assign(book, saved);
+        name.value = saved.title;
+        syncNameLabels();
+      });
     }
   });
   edit.setAttribute('aria-label', 'Rename ' + title);
@@ -119,12 +127,15 @@ function addBook(book, { alternatePencil = false } = {}) {
     sketchbookStorage.save(book);
   }
   name.addEventListener('input', saveName);
-  name.addEventListener('blur', () => {
-    name.value = name.value.trim() || title;
+  function syncNameLabels() {
     edit.setAttribute('aria-label', 'Rename ' + name.value);
     open.setAttribute('aria-label', 'Open ' + name.value);
     remove.setAttribute('aria-label', 'Delete ' + name.value);
     filterBooks();
+  }
+  name.addEventListener('blur', () => {
+    name.value = name.value.trim() || title;
+    syncNameLabels();
   });
   name.addEventListener('keydown', event => {
     if (event.key !== 'Escape' && event.key !== 'Enter') return;

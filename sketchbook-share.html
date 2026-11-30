@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>Shared Sketchbook — PinWork</title>
+  <link rel="icon" type="image/png" href="./assets/favicon.png">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./sketchbook-share.js" defer></script>
+  <style>
+    .shared-book { max-width: 840px; margin: auto; padding: 40px 24px; overflow-wrap: anywhere; }
+    .shared-book a { color: inherit; }
+    .shared-book li p { white-space: pre-wrap; }
+    .shared-images { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; list-style: none; padding: 0; }
+    .shared-images img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: #efefef; border-radius: 12px; }
+  </style>
+</head>
+<body>
+  <main class="shared-book">
+    <a href="./index.html">← PinWork</a>
+    <h1>Shared Sketchbook</h1>
+    <p class="shared-status" role="status">Read-only snapshot</p>
+    <ul class="shared-ideas" aria-label="Saved ideas"></ul>
+    <ul class="shared-images" aria-label="Saved images"></ul>
+  </main>
+</body>
+</html>

@@ -4,7 +4,6 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sketchbook Collection — PinWork</title>
-  <link rel="icon" type="image/png" href="./assets/favicon.png">
   <script>
     if (new URLSearchParams(location.search).get('embedded') === '1' && window.parent !== window) {
       document.documentElement.classList.add('collection-embedded');
@@ -33,7 +32,6 @@
       <nav class="account-panel" aria-label="Account">
         <a href="./index.html">Home</a>
         <a href="./sketchbook-collection.html" aria-current="page">Sketchbook Collection</a>
-        <a href="./pinimage.html">Pinimage</a>
       </nav>
     </details>
   </header>
@@ -58,11 +56,23 @@
     <input class="collection-search" type="search" aria-label="Category Search" placeholder="Category Search">
     <p class="collection-status" role="status" hidden>No matching sketchbooks.</p>
   </main>
-  <dialog class="notebook-window" aria-labelledby="notebook-window-title">
-    <form method="dialog"><button type="submit" aria-label="Close sketchbook">×</button></form>
-    <h2 id="notebook-window-title"></h2>
-    <div class="notebook-window-content"></div>
-    <a class="notebook-resume" href="./sketchbook.html">Go back to Edit sketchbook</a>
+  <dialog class="notebook-window" aria-label="Sketchbook editor">
+    <div class="notebook-window-surface">
+      <form method="dialog"><button type="submit" aria-label="Close sketchbook" autofocus>×</button></form>
+      <iframe class="notebook-window-editor" title="Sketchbook editor"></iframe>
+    </div>
+    <div class="notebook-window-actions" aria-label="Sketchbook actions">
+      <button class="pill" type="button" id="share-sketchbook">
+        <span class="notebook-share-icon" aria-hidden="true">↑</span> Share
+      </button>
+      <button class="pill" type="button" disabled>Post to Community</button>
+      <button class="pill" type="button" disabled>Export</button>
+    </div>
+    <div class="notebook-share-link" hidden>
+      <label for="sketchbook-share-url">Read-only snapshot link</label>
+      <input id="sketchbook-share-url" type="text" readonly>
+      <p class="notebook-share-status" role="status"></p>
+    </div>
   </dialog>
   <template id="notebook-template">
     <article class="closed-book">

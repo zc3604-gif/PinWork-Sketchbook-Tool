@@ -90,41 +90,31 @@
 .add-book-card .cover-plus { top: 187px; }
 
 .notebook-window {
-  box-sizing: border-box;
-  width: calc(80% - 32px);
+  width: min(1020px, calc(100% - 14px));
   max-width: none;
-  height: calc(80dvh - 32px);
-  max-height: none;
+  height: fit-content;
+  max-height: calc(100dvh - 14px);
   overflow: auto;
-  padding: 32px 36px;
-  border: 0;
-  border-radius: 30px;
-  background: #fff;
-  color: #5c5c5c;
-}
-.notebook-window::backdrop { background: rgb(0 0 0 / 38%); }
-.notebook-window form { position: absolute; top: 14px; right: 18px; }
-.notebook-window form button { padding: 2px 6px; font-size: 22px; }
-.notebook-window h2 { margin: 30px 0 0; text-align: center; font: 400 22px/1.4 'Inria Serif', Georgia, serif; overflow-wrap: anywhere; }
-
-.notebook-window-content ul { padding-inline-start: 20px; }
-.notebook-window-content li { margin-block: 12px; overflow-wrap: anywhere; }
-.notebook-window-note {
-  display: block;
-  width: 100%;
-  field-sizing: content;
-  min-height: 1lh;
-  margin: 4px 0 0;
   padding: 0;
   border: 0;
   background: transparent;
-  color: inherit;
-  font: inherit;
-  overflow-wrap: anywhere;
-  resize: none;
+  color: #5c5c5c;
 }
-.notebook-window-note:focus { outline: 0; }
-.notebook-resume { display: block; width: fit-content; margin: 18px auto 0; color: inherit; font-size: 14px; }
+.notebook-window::backdrop { background: rgb(0 0 0 / 38%); }
+.notebook-window-surface {
+  position: relative;
+  padding: 20px;
+  border-radius: 37px;
+  background: #fff;
+}
+.notebook-window-surface form { position: absolute; top: 14px; right: 18px; z-index: 1; }
+.notebook-window-surface form button { padding: 2px 6px; font-size: 22px; }
+.notebook-window-editor {
+  display: block;
+  width: 100%;
+  height: 463px;
+  border: 0;
+}
 
 .cover-delete {
   position: absolute;
@@ -148,13 +138,35 @@
 .collection-embedded .collection-page .header { display: none; }
 .collection-embedded .collection { min-height: 0; padding-top: 16px; padding-bottom: 24px; }
 
-.notebook-window-content .notebook-image-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
-  gap: 16px;
-  padding: 0;
-  list-style: none;
+
+.notebook-window-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
 }
-.notebook-image-grid a { color: inherit; }
-.notebook-image-grid img { width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; object-fit: contain; background: var(--surface); }
-.notebook-image-grid p { margin: 4px 0 0; font-size: 13px; }
+.notebook-window-actions button { display: inline-flex; align-items: center; gap: 8px; }
+.notebook-window-actions button:disabled { cursor: default; }
+.notebook-share-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border: 1px solid currentColor;
+  border-top: 0;
+  border-radius: 0 0 3px 3px;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.notebook-share-link {
+  width: min(540px, calc(100% - 12px));
+  margin: 12px auto 0;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: #fff;
+  font-size: 14px;
+}
+.notebook-share-link input { display: block; width: 100%; margin-top: 6px; padding: 6px; }
+.notebook-share-status { margin: 6px 0 0; }

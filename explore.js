@@ -34,6 +34,9 @@ const selectedIdeas = new Map(currentBook.ideas.map(idea => [idea.key ?? idea.ti
 titleField.value = currentBook.title;
 if (editorOnly) {
   document.body.classList.add('pinimage-embedded-editor', 'has-open-sketchbook');
+  if (bookUrl.searchParams.get('view') === 'collection') {
+    document.body.classList.add('collection-popup-editor');
+  }
   if (savedBook && !sketchbookStorage.read().some(book => book.id === savedBook.id)) {
     sketchbookStorage.save(savedBook);
   }
