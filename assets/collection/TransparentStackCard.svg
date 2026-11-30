@@ -1,0 +1,6 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="1305" height="545" viewBox="0 0 1305 545" fill="none" xmlns="http://www.w3.org/2000/svg">
+<mask id="stroke0_0_4" fill="white">
+<path d="M0 32C0 14.3269 14.3269 0 32 0H1273C1290.67 0 1305 14.3269 1305 32V513C1305 530.673 1290.67 545 1273 545H32C14.3269 545 0 530.673 0 513V32Z"/>
+</mask>
+<path id="Transparent stack card 4" d="M32 545H1273C1290.67 545 1305 530.673 1305 513V32C1305 14.3269 1290.67 0 1273 0H32C14.3269 0 0 14.3269 0 32V513C0 530.673 14.3269 545 32 545Z" stroke-width="3" stroke="#A6A6A6" mask="url(#stroke0_0_4)"/>
+</svg>

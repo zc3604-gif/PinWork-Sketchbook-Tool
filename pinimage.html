@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pinimage — PinWork</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./pinimage.css">
+</head>
+<body class="pinimage-page">
+  <header class="header">
+    <div class="brand">
+      <a class="mark" href="./index.html" aria-label="PinWork home">
+        <img src="./assets/BlackDisc.svg" alt="">
+        <img src="./assets/PinterestP.svg" alt="">
+      </a>
+      <span class="brand-title">My Sketchbook</span>
+    </div>
+    <details class="account">
+      <summary class="account-toggle" aria-label="Account menu">
+        <img class="avatar" src="./assets/YourProfile.jpg" alt="">
+        <img src="./assets/AccountMenu.svg" alt="">
+      </summary>
+      <nav class="account-panel" aria-label="Account">
+        <a href="./index.html">Home</a>
+        <a href="./sketchbook-collection.html">Sketchbook Collection</a>
+        <a href="./pinimage.html" aria-current="page">Pinimage</a>
+      </nav>
+    </details>
+  </header>
+  <main class="pinimage-main">
+    <h1 class="wordmark">Image</h1>
+    <form class="search pinimage-search" role="search" action="https://www.pinterest.com/search/pins/" method="get" target="_blank" rel="noopener">
+      <button type="submit" aria-label="Search images on Pinterest (opens a new tab)"><img src="./assets/SearchIcon.svg" alt=""></button>
+      <input type="search" name="q" aria-label="Find images" placeholder="Tell Us What You Looking for..." required>
+    </form>
+    <div class="pinimage-stack">
+      <span class="outline outline-back" aria-hidden="true"></span>
+      <span class="outline outline-middle" aria-hidden="true"></span>
+      <span class="outline outline-front" aria-hidden="true"></span>
+      <div class="pinimage-photo">
+        <img src="./assets/IdeaPhotograph.jpg" alt="Reddish bubbles forming cellular patterns">
+      </div>
+    </div>
+  </main>
+</body>
+</html>

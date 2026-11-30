@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Explore — PinWork</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./explore.css">
+  <script src="./sketchbook-storage.js" defer></script>
+  <script src="./explore.js" defer></script>
+</head>
+<body class="explore-page">
+  <header class="header">
+    <div class="brand">
+      <a class="mark" href="./index.html" aria-label="PinWork home">
+        <img src="./assets/explore/BlackDisc.svg" alt="">
+        <img src="./assets/explore/PinterestP.svg" alt="">
+      </a>
+      <span class="brand-title">My Sketchbook</span>
+    </div>
+    <div class="account">
+      <button class="account-toggle" type="button" aria-label="Account menu" aria-expanded="false" aria-controls="account-panel">
+        <img class="avatar" src="./assets/explore/YourProfile.jpg" alt="">
+        <img src="./assets/explore/AccountMenu.svg" alt="">
+      </button>
+      <div class="account-panel" id="account-panel" hidden>
+        <a href="./index.html">Home</a>
+        <a href="./sketchbook-collection.html">Sketchbook Collection</a>
+        <a href="./pinimage.html">Pinimage</a>
+      </div>
+    </div>
+  </header>
+  <main class="explore-main">
+    <form class="search explore-search" role="search">
+      <button type="submit" aria-label="Generate poster ideas"><img src="./assets/explore/SearchIcon.svg" alt=""></button>
+      <input id="topic-search" type="search" aria-label="Poster theme" placeholder="Describe what are you looking for in simple words or phrases...">
+      <img class="assistant-mark" src="./assets/explore/RobotHead.svg" alt="">
+    </form>
+
+    <section class="topic-panel" aria-label="Explore topics">
+      <div class="topic-grid">
+        <button class="topic" type="button" disabled></button>
+        <button class="topic" type="button" disabled></button>
+        <button class="topic" type="button" disabled></button>
+        <button class="topic" type="button" disabled></button>
+        <button class="topic" type="button" disabled></button>
+        <button class="topic" type="button" disabled></button>
+        <button class="topic" type="button" disabled></button>
+        <button class="topic" type="button" disabled></button>
+        <button class="topic" type="button" disabled></button>
+        <button class="topic" type="button" disabled></button>
+        <button class="topic" type="button" disabled></button>
+        <button class="topic" type="button" disabled></button>
+      </div>
+      <p class="generation-status" role="status" hidden></p>
+    </section>
+
+    <iframe class="explore-collection" src="./sketchbook-collection.html?embedded=1"
+      title="Sketchbook Collection"></iframe>
+
+    <section class="sketchbook" id="sketchbook" aria-label="Sketchbook">
+      <button type="button" class="back-to-collection">← Back to collection</button>
+      <div class="sketchbook-heading">
+        <input class="book-title" id="book-title" aria-label="Sketchbook title" value="Untitled Sketchbook">
+        <label for="book-title"><img src="./assets/explore/Pencil.svg" alt="Edit title"></label>
+      </div>
+      <nav class="sketchbook-turns" aria-label="Sketchbook pages" hidden>
+        <button type="button" class="sketchbook-back" aria-label="Previous spread">← Back</button>
+        <button type="button" class="sketchbook-next" aria-label="Next spread">Next →</button>
+      </nav>
+      <div class="sketchbook-pages">
+        <span class="page-outline page-outline-left" aria-hidden="true"></span>
+        <span class="page-outline page-outline-middle" aria-hidden="true"></span>
+        <span class="page-outline page-outline-right" aria-hidden="true"></span>
+        <img class="page-divider" src="./assets/explore/CenterDivider.svg" alt="">
+        <div class="left-notes">
+          <ul class="sketchbook-ideas" aria-label="Left page ideas" aria-live="polite"></ul>
+        </div>
+        <div class="right-notes">
+          <ul class="sketchbook-ideas" aria-label="Right page ideas" aria-live="polite"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

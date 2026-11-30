@@ -1,0 +1,8 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="35" height="35" viewBox="0 0 35 35" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="robot-head">
+<path id="Vector" d="M17.5 33.5C26.3366 33.5 33.5 26.3366 33.5 17.5C33.5 8.66344 26.3366 1.5 17.5 1.5C8.66344 1.5 1.5 8.66344 1.5 17.5C1.5 26.3366 8.66344 33.5 17.5 33.5Z" fill="white" stroke-width="3" stroke="black"/>
+<path id="Vector_2" d="M16.5 12.5C17.6046 12.5 18.5 11.6046 18.5 10.5C18.5 9.39543 17.6046 8.5 16.5 8.5C15.3954 8.5 14.5 9.39543 14.5 10.5C14.5 11.6046 15.3954 12.5 16.5 12.5Z" fill="black"/>
+<path id="Vector_3" d="M11.5 12.5C12.6046 12.5 13.5 11.6046 13.5 10.5C13.5 9.39543 12.6046 8.5 11.5 8.5C10.3954 8.5 9.5 9.39543 9.5 10.5C9.5 11.6046 10.3954 12.5 11.5 12.5Z" fill="black"/>
+<path id="Vector_4" d="M13.5 19.5C16.1667 22.1667 18.8333 22.1667 21.5 19.5" stroke-width="2.5" stroke-linecap="round" stroke="black"/>
+</g>
+</svg>

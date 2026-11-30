@@ -1,0 +1,149 @@
+.collection-page .header { min-height: 91px; padding-inline: 37px 41px; }
+.collection-page summary { list-style: none; cursor: pointer; }
+.collection-page summary::-webkit-details-marker { display: none; }
+.collection {
+  max-width: 1440px;
+  min-height: 1229px;
+  margin: auto;
+  padding: 158px 20px 80px;
+}
+.collection h1 {
+  margin: 0;
+  text-align: center;
+  color: #5c5c5c;
+  font: 400 32px/24px 'Inria Serif', Georgia, serif;
+}
+.collection-frame {
+  width: min(1305px, 100%);
+  min-height: 545px;
+  margin: 49px auto 0;
+  padding: 34px clamp(16px, 7.5vw, 110px);
+  border-image: url('./assets/collection/TransparentStackCard.svg') 33 / 33px stretch;
+}
+.collection-scroll { overflow-x: auto; padding: 0 4px 8px; }
+.notebook-grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 305px;
+  width: max-content;
+  min-width: 100%;
+  justify-content: start;
+  gap: clamp(28px, 5.5vw, 79px);
+}
+.closed-book[hidden] { display: none; }
+.closed-book { width: 305px; }
+.closed-cover { position: relative; height: 425px; }
+.cover-back, .cover-front {
+  position: absolute;
+  top: 6px;
+  height: 419px;
+  border: 1.5px solid var(--border);
+  border-radius: 32px;
+  background: white;
+}
+.cover-back { inset-inline: 10px 0; }
+.cover-edge { position: absolute; top: 19px; left: 5px; }
+.cover-front { left: 0; width: 272px; }
+.cover-action { position: absolute; inset: 6px auto 0 0; width: 272px; border-radius: 32px; }
+.cover-plus { position: absolute; top: 193px; left: 117px; display: grid; place-items: center; width: 48px; height: 48px; }
+.cover-action:focus, .cover-plus:focus { outline: 0; }
+.cover-caption {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  margin: 14px 0 0 2px;
+  color: #6d6d6d;
+  font: 500 16px/38px 'Kaisei HarunoUmi', Georgia, serif;
+}
+.closed-book:first-child .cover-caption { justify-content: center; }
+.cover-edit { display: grid; place-items: center; flex: none; }
+.cover-caption .cover-name {
+  text-align: center;
+}
+.cover-caption .cover-name:focus {
+  outline: 0;
+}
+.cover-caption input { min-width: 2ch; field-sizing: content; padding: 0; border: 0; background: transparent; font: inherit; color: inherit; }
+.collection-search {
+  display: block;
+  width: min(340px, 100%);
+  margin: 53px auto 0;
+  border: 0.1px solid var(--border);
+  background: transparent;
+  text-align: center;
+  font: 400 16px/24px 'Inria Serif', Georgia, serif;
+  color: #5c5c5c;
+}
+.collection-search:focus { outline: 0; }
+.collection-search::placeholder { color: #c0c0c0; opacity: 1; }
+.collection-status { margin: 8px 0; text-align: center; color: #5c5c5c; }
+@media (max-width: 700px) {
+  .collection-page .header { padding-inline: 16px; min-height: 82px; }
+  .collection { padding-top: 64px; min-height: 0; }
+  .collection-frame { margin-top: 28px; padding-inline: 12px; }
+  .closed-book { max-width: 100%; }
+  .collection-search { margin-top: 48px; }
+}
+
+.add-book-card .cover-plus { top: 187px; }
+
+.notebook-window {
+  box-sizing: border-box;
+  width: calc(80% - 32px);
+  max-width: none;
+  height: calc(80dvh - 32px);
+  max-height: none;
+  overflow: auto;
+  padding: 32px 36px;
+  border: 0;
+  border-radius: 30px;
+  background: #fff;
+  color: #5c5c5c;
+}
+.notebook-window::backdrop { background: rgb(0 0 0 / 38%); }
+.notebook-window form { position: absolute; top: 14px; right: 18px; }
+.notebook-window form button { padding: 2px 6px; font-size: 22px; }
+.notebook-window h2 { margin: 30px 0 0; text-align: center; font: 400 22px/1.4 'Inria Serif', Georgia, serif; overflow-wrap: anywhere; }
+
+.notebook-window-content ul { padding-inline-start: 20px; }
+.notebook-window-content li { margin-block: 12px; overflow-wrap: anywhere; }
+.notebook-window-note {
+  display: block;
+  width: 100%;
+  field-sizing: content;
+  min-height: 1lh;
+  margin: 4px 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  overflow-wrap: anywhere;
+  resize: none;
+}
+.notebook-window-note:focus { outline: 0; }
+.notebook-resume { display: block; width: fit-content; margin: 18px auto 0; color: inherit; font-size: 14px; }
+
+.cover-delete {
+  position: absolute;
+  top: 16px;
+  right: 43px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #fff;
+  color: #5c5c5c;
+  font-size: 20px;
+  opacity: 0;
+  pointer-events: none;
+}
+.closed-book:hover .cover-delete,
+.cover-delete:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.collection-embedded .collection-page .header { display: none; }
+.collection-embedded .collection { min-height: 0; padding-top: 16px; padding-bottom: 24px; }

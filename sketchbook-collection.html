@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sketchbook Collection — PinWork</title>
+  <script>
+    if (new URLSearchParams(location.search).get('embedded') === '1' && window.parent !== window) {
+      document.documentElement.classList.add('collection-embedded');
+    }
+  </script>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./explore.css">
+  <link rel="stylesheet" href="./sketchbook-collection.css">
+  <script src="./sketchbook-storage.js" defer></script>
+  <script src="./sketchbook-collection.js" defer></script>
+</head>
+<body class="collection-page">
+  <header class="header">
+    <div class="brand">
+      <a class="mark" href="./index.html" aria-label="PinWork home">
+        <img src="./assets/collection/BlackDisc.svg" alt="">
+        <img src="./assets/collection/PinterestP.svg" alt="">
+      </a>
+      <span class="brand-title">My Sketchbook</span>
+    </div>
+    <details class="account">
+      <summary class="account-toggle" aria-label="Account menu">
+        <img class="avatar" src="./assets/collection/YourProfile.jpg" alt="">
+        <img src="./assets/collection/AccountMenu.svg" alt="">
+      </summary>
+      <nav class="account-panel" aria-label="Account">
+        <a href="./index.html">Home</a>
+        <a href="./sketchbook-collection.html" aria-current="page">Sketchbook Collection</a>
+        <a href="./pinimage.html">Pinimage</a>
+      </nav>
+    </details>
+  </header>
+  <main class="collection">
+    <h1>My SketchBooks</h1>
+    <section class="collection-frame" aria-label="Sketchbooks">
+      <div class="collection-scroll" tabindex="0" role="region" aria-label="Scroll through sketchbooks">
+        <div class="notebook-grid">
+          <div class="closed-book add-book-card">
+            <div class="closed-cover">
+              <span class="cover-back"></span>
+              <img class="cover-edge" src="./assets/collection/PageEdgeOuter.svg" alt="">
+              <span class="cover-front"></span>
+              <button type="button" class="cover-action" aria-label="Add sketchbook">
+                <span class="cover-plus"><img src="./assets/collection/FilePlus.svg" alt=""></span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <input class="collection-search" type="search" aria-label="Category Search" placeholder="Category Search">
+    <p class="collection-status" role="status" hidden>No matching sketchbooks.</p>
+  </main>
+  <dialog class="notebook-window" aria-labelledby="notebook-window-title">
+    <form method="dialog"><button type="submit" aria-label="Close sketchbook">×</button></form>
+    <h2 id="notebook-window-title"></h2>
+    <div class="notebook-window-content"></div>
+    <a class="notebook-resume" href="./sketchbook.html">Go back to Edit sketchbook</a>
+  </dialog>
+  <template id="notebook-template">
+    <article class="closed-book">
+      <div class="closed-cover">
+        <span class="cover-back"></span>
+        <img class="cover-edge" src="./assets/collection/PageEdgeOuter.svg" alt="">
+        <span class="cover-front"></span>
+        <button type="button" class="cover-action"></button>
+        <button type="button" class="cover-delete" aria-label="Delete sketchbook" title="Delete sketchbook">×</button>
+      </div>
+      <div class="cover-caption">
+        <input class="cover-name" type="text" aria-label="Sketchbook name">
+        <button type="button" class="cover-edit"><img src="./assets/collection/Pencil.svg" alt=""></button>
+      </div>
+    </article>
+  </template>
+</body>
+</html>
