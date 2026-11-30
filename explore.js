@@ -24,13 +24,12 @@ document.addEventListener('keydown', event => {
 const sketchbook = document.querySelector('#sketchbook');
 const firstSpread = sketchbook.querySelector('.sketchbook-pages');
 const spreadTemplate = firstSpread.cloneNode(true);
-const ideasPerPage = 5;
 const titleField = document.querySelector('#book-title');
 const bookUrl = new URL(window.location.href);
 const requestedBook = bookUrl.searchParams.get('book');
 const savedBook = sketchbookStorage.read().find(book => book.id === requestedBook);
 let currentBook = savedBook ?? sketchbookStorage.create(titleField.value);
-const selectedIdeas = new Map(currentBook.ideas.map(idea => [idea.title.toLowerCase(), idea]));
+const selectedIdeas = new Map(currentBook.ideas.map(idea => [idea.key ?? idea.title.toLowerCase(), idea]));
 titleField.value = currentBook.title;
 
 function saveCurrentBook() {
@@ -56,7 +55,7 @@ window.addEventListener('message', event => {
   currentBook = book;
   titleField.value = book.title;
   selectedIdeas.clear();
-  for (const idea of book.ideas) selectedIdeas.set(idea.title.toLowerCase(), idea);
+  for (const idea of book.ideas) selectedIdeas.set(idea.key ?? idea.title.toLowerCase(), idea);
   for (const topic of topics) {
     if (!topic.disabled) topic.setAttribute('aria-pressed', String(selectedIdeas.has(topic.textContent.toLowerCase())));
   }
@@ -81,6 +80,11 @@ backToCollection.addEventListener('click', () => {
   collectionFrame.focus({ preventScroll: true });
 });
 const noteParts = new WeakMap();
+const noteExpansion = new WeakMap();
+
+function isNoteExpanded(idea) {
+  return noteExpansion.get(idea) ?? Boolean(idea.text.trim());
+}
 const pageTurns = sketchbook.querySelector('.sketchbook-turns');
 const back = pageTurns.querySelector('.sketchbook-back');
 const next = pageTurns.querySelector('.sketchbook-next');
@@ -122,6 +126,68 @@ function fittingNoteLength(note, text, height) {
   return characters.slice(0, low).join('').length;
 }
 
+function createIdeaTitle(idea) {
+  const title = document.createElement('input');
+  title.type = 'text';
+  title.className = 'sketchbook-idea-title';
+  title.value = idea.title;
+  title.setAttribute('aria-label', 'Idea title');
+  title.title = 'Press Enter to add an idea below';
+  title.addEventListener('input', () => {
+    const value = title.value.trim();
+    if (!value) return;
+    idea.key ??= idea.title.toLowerCase();
+    if (idea.isDemo && value !== idea.title) {
+      delete idea.isDemo;
+      idea.afterImageCount = currentBook.images?.length ?? 0;
+    }
+    idea.title = value;
+    for (const note of sketchbook.querySelectorAll('.sketchbook-idea-note')) {
+      const part = noteParts.get(note);
+      if (part?.idea === idea) {
+        note.setAttribute('aria-label', (part.start ? 'More notes for ' : 'Note for ') + value);
+      }
+    }
+    title.parentElement.querySelector('.restore-note')?.setAttribute('aria-label',
+      (isNoteExpanded(idea) ? 'Fold note for ' : 'Expand note for ') + value);
+    saveCurrentBook();
+  });
+  title.addEventListener('keydown', event => {
+    if (event.isComposing || event.repeat) return;
+    if ((event.key === 'Delete' || event.key === 'Backspace') &&
+        !title.value.trim()) {
+      event.preventDefault();
+      const key = idea.key ?? idea.title.toLowerCase();
+      selectedIdeas.delete(key);
+      const tile = topics.find(topic => !topic.disabled && topic.textContent.toLowerCase() === key);
+      tile?.setAttribute('aria-pressed', 'false');
+      saveCurrentBook();
+      paginateSketchbook();
+      titleField.focus({ preventScroll: true });
+      return;
+    }
+    if (event.key !== 'Enter') return;
+    event.preventDefault();
+    if (idea.isDemo) {
+      delete idea.isDemo;
+      idea.afterImageCount = currentBook.images?.length ?? 0;
+    }
+    const key = 'custom:' + crypto.randomUUID();
+    const customIdea = { key, title: 'Untitled idea', text: '', afterImageCount: idea.afterImageCount ?? 0 };
+    const entries = [...selectedIdeas];
+    const index = entries.findIndex(([, entry]) => entry === idea);
+    entries.splice(index + 1, 0, [key, customIdea]);
+    selectedIdeas.clear();
+    for (const [entryKey, entry] of entries) selectedIdeas.set(entryKey, entry);
+    saveCurrentBook();
+    paginateSketchbook({ idea: customIdea, selectTitle: true });
+  });
+  title.addEventListener('blur', () => {
+    title.value = idea.title;
+  });
+  return title;
+}
+
 function paginateSketchbook(edited, newIdea) {
   firstSpread.hidden = false;
   const spreads = [firstSpread];
@@ -132,14 +198,12 @@ function paginateSketchbook(edited, newIdea) {
     page.setAttribute('aria-label', 'Sketchbook page ' + (index + 1));
   });
   let pageIndex = 0;
-  let ideasOnPage = 0;
   let caretField;
   let caretOffset;
   let destination;
 
   function nextPage() {
     pageIndex++;
-    ideasOnPage = 0;
     if (pageIndex < pages.length) return;
     const spread = spreadTemplate.cloneNode(true);
     spreads.at(-1).after(spread);
@@ -150,16 +214,42 @@ function paginateSketchbook(edited, newIdea) {
     }
   }
 
-  for (const idea of selectedIdeas.values()) {
-    if (ideasOnPage === ideasPerPage) nextPage();
+  function placeIdea(idea) {
+    const expanded = isNoteExpanded(idea);
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'restore-note';
+    toggle.textContent = expanded ? '−' : '⌄';
+    toggle.setAttribute('aria-label', (expanded ? 'Fold note for ' : 'Expand note for ') + idea.title);
+    toggle.setAttribute('aria-expanded', String(expanded));
+    toggle.addEventListener('click', () => {
+      noteExpansion.set(idea, !expanded);
+      paginateSketchbook({ idea, caret: 0 });
+    });
+    const title = createIdeaTitle(idea);
+    const heading = document.createElement('div');
+    heading.className = 'sketchbook-idea-heading';
+    heading.append(title, toggle);
+
+    if (!expanded) {
+      const item = document.createElement('li');
+      item.append(heading);
+      const page = pages[pageIndex];
+      page.append(item);
+      if (item.getBoundingClientRect().bottom > page.getBoundingClientRect().bottom) {
+        nextPage();
+        pages[pageIndex].append(item);
+      }
+      if (idea === newIdea) destination = Math.floor(pageIndex / 2);
+      if (edited?.idea === idea) caretField = edited.selectTitle ? title : toggle;
+      return;
+    }
     let offset = 0;
     while (true) {
       const page = pages[pageIndex];
       const item = document.createElement('li');
       if (offset === 0) {
-        const title = document.createElement('span');
-        title.textContent = idea.title;
-        item.append(title);
+        item.append(heading);
       }
       const note = document.createElement('textarea');
       note.rows = 1;
@@ -182,12 +272,12 @@ function paginateSketchbook(edited, newIdea) {
       }
       note.value = remaining.slice(0, length);
       noteParts.set(note, { idea, start: offset, end: offset + length });
-      if (edited?.idea === idea && edited.caret >= offset && edited.caret <= offset + length) {
+      if (edited?.idea === idea && !edited.selectTitle && edited.caret >= offset && edited.caret <= offset + length) {
         caretField = note;
         caretOffset = edited.caret - offset;
       }
       if (offset === 0) {
-        ideasOnPage++;
+        if (edited?.idea === idea && edited.selectTitle) caretField = item.querySelector('.sketchbook-idea-title');
         if (idea === newIdea) destination = Math.floor(pageIndex / 2);
       }
       offset += length;
@@ -195,11 +285,80 @@ function paginateSketchbook(edited, newIdea) {
       nextPage();
     }
   }
+  function placeImageRow(images) {
+    const row = document.createElement('li');
+    row.className = 'sketchbook-image-row';
+
+    for (const image of images) {
+      const link = document.createElement('a');
+      link.href = image.source;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      const thumbnail = document.createElement('img');
+      thumbnail.src = image.thumbnail;
+      thumbnail.alt = image.title;
+      thumbnail.loading = 'lazy';
+      const caption = document.createElement('span');
+      caption.textContent = image.title;
+      link.append(thumbnail, caption);
+      const tile = document.createElement('div');
+      tile.className = 'sketchbook-saved-image';
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'sketchbook-image-delete';
+      remove.textContent = '×';
+      remove.setAttribute('aria-label', 'Remove image ' + image.title);
+      remove.addEventListener('click', () => {
+        const saved = sketchbookStorage.removeImage(currentBook.id, image.id);
+        if (!saved) return;
+        currentBook.images = saved.images;
+        for (const idea of saved.ideas) {
+          const currentIdea = selectedIdeas.get(idea.key ?? idea.title.toLowerCase());
+          if (currentIdea) currentIdea.afterImageCount = idea.afterImageCount;
+        }
+        paginateSketchbook();
+        titleField.focus({ preventScroll: true });
+      });
+      tile.append(link, remove);
+      row.append(tile);
+    }
+
+    const page = pages[pageIndex];
+    page.append(row);
+    if (row.getBoundingClientRect().bottom > page.getBoundingClientRect().bottom) {
+      nextPage();
+      pages[pageIndex].append(row);
+    }
+  }
+
+  const images = currentBook.images ?? [];
+  let galleryPlaced = false;
+
+  function placeImageGallery() {
+    for (let index = 0; index < images.length; index += 2) {
+      placeImageRow(images.slice(index, index + 2));
+    }
+    galleryPlaced = true;
+  }
+
+  let demoIdea;
+  for (const idea of selectedIdeas.values()) {
+    if (idea.isDemo) {
+      demoIdea = idea;
+      continue;
+    }
+    if (!galleryPlaced && idea.afterImageCount > 0) placeImageGallery();
+    placeIdea(idea);
+  }
+  if (!galleryPlaced) placeImageGallery();
+  if (demoIdea) placeIdea(demoIdea);
+
   if (caretField) destination = spreads.indexOf(caretField.closest('.sketchbook-pages'));
   showSpread(destination ?? activeSpread);
   if (caretField) {
     caretField.focus();
-    caretField.setSelectionRange(caretOffset, caretOffset);
+    if (edited?.selectTitle) caretField.select();
+    else caretField.setSelectionRange?.(caretOffset, caretOffset);
   }
 }
 
@@ -212,6 +371,14 @@ function editNote(event) {
   paginateSketchbook({ idea, caret: start + event.target.selectionStart });
 }
 
+sketchbook.addEventListener('keydown', event => {
+  const part = noteParts.get(event.target);
+  if (event.key !== 'Backspace' || event.isComposing || !part ||
+      part.idea.text !== '' || event.target.value !== '' || event.target.selectionStart !== 0) return;
+  event.preventDefault();
+  noteExpansion.set(part.idea, false);
+  paginateSketchbook({ idea: part.idea, caret: 0 });
+});
 sketchbook.addEventListener('input', editNote);
 sketchbook.addEventListener('compositionend', editNote);
 window.addEventListener('resize', () => paginateSketchbook());
@@ -227,7 +394,14 @@ topics.forEach(topic => {
     const key = title.toLowerCase();
     const selected = selectedIdeas.has(key);
     if (selected) selectedIdeas.delete(key);
-    else selectedIdeas.set(key, { title, text: '' });
+    else {
+      const latest = sketchbookStorage.read().find(book => book.id === currentBook.id);
+      currentBook.images = latest?.images ?? currentBook.images ?? [];
+      const demo = [...selectedIdeas.entries()].find(([, idea]) => idea.isDemo);
+      if (demo) selectedIdeas.delete(demo[0]);
+      selectedIdeas.set(key, { key, title, text: '', afterImageCount: currentBook.images.length });
+      if (demo) selectedIdeas.set(...demo);
+    }
     saveCurrentBook();
     paginateSketchbook(undefined, selected ? undefined : selectedIdeas.get(key));
     topic.setAttribute('aria-pressed', String(!selected));

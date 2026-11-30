@@ -77,12 +77,10 @@ img { display: block; }
   background: var(--surface);
 }
 .hero-start { width: fit-content; margin: 36px auto 0; transform: translateX(11px); }
-.home .search { margin-top: 56px; transform: translateX(17px); }
 .search button { flex: none; }
 .search input { width: 100%; min-width: 0; border: none; background: transparent; padding: 0; line-height: 24px; outline-offset: 6px; }
 .search input::placeholder { color: #5c5c5c; opacity: 1; }
 .featured { margin-top: 64px; }
-.explore { display: block; margin-inline: auto; transform: translateX(-6px); color: #666; font-size: 14px; line-height: 17px; }
 .stack {
   width: min(1135.471px, calc(100% - 64px));
   min-height: 453.37px;
@@ -113,7 +111,6 @@ img { display: block; }
 }
 @media (max-width: 1199px) {
   .stack { transform: none; grid-template-columns: 46% 43%; padding-inline: 8%; }
-  .home .search { transform: none; }
   .stack-copy { margin-top: 16px; }
 }
 @media (max-width: 700px) {
@@ -127,10 +124,8 @@ img { display: block; }
   .home { min-height: calc(100vh - 82px); padding: 65px 0 60px; }
   .wordmark { transform: none; font-size: clamp(52px, 13vw, 76px); line-height: 1.2; }
   .hero-start { transform: none; }
-  .home .search { margin-top: 16px; }
   .search { height: 62px; }
   .featured { margin-top: 42px; }
-  .explore { transform: none; }
   .stack { grid-template-columns: minmax(0, 1fr); width: calc(100% - 36px); min-height: 0; gap: 22px; padding: 62px 24px 32px; }
   .stack .pin-image { justify-self: center; }
   .stack-copy { margin-top: 0; gap: 18px; font-size: 15px; }
@@ -145,9 +140,7 @@ img { display: block; }
 }
 .pin-image { display: block; }
 [hidden] { display: none !important; }
-a.brand-title, a.explore { text-decoration: none; }
-a.explore { width: fit-content; }
-.search-status { width: min(962px, calc(100% - 48px)); margin: 12px auto 0; color: #666; font-size: 14px; }
+a.brand-title { text-decoration: none; }
 .pin-dialog { width: min(560px, calc(100% - 32px)); max-height: calc(100% - 32px); padding: 24px; border: 1px solid var(--border); border-radius: 24px; }
 .pin-dialog::backdrop { background: #0006; }
 .pin-dialog form { text-align: right; margin-bottom: 16px; }

@@ -27,7 +27,7 @@ function showNotebook(book) {
       note.setAttribute('aria-label', 'Note for ' + idea.title);
       note.addEventListener('input', () => {
         const latest = sketchbookStorage.read().find(entry => entry.id === saved.id);
-        const latestIdea = latest?.ideas.find(entry => entry.title === idea.title);
+        const latestIdea = latest?.ideas.find(entry => (entry.key ?? entry.title.toLowerCase()) === (idea.key ?? idea.title.toLowerCase()));
         if (!latestIdea) return;
         latestIdea.text = note.value;
         sketchbookStorage.save(latest);
@@ -36,6 +36,34 @@ function showNotebook(book) {
       list.append(item);
     }
     notebookContent.append(list);
+  }
+  if (saved.images?.length) {
+    const gallery = document.createElement('ul');
+    gallery.className = 'notebook-image-grid';
+    gallery.setAttribute('aria-label', 'Saved images');
+    for (const image of saved.images) {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = image.source;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      const thumbnail = document.createElement('img');
+      thumbnail.src = image.thumbnail;
+      thumbnail.alt = image.title;
+      thumbnail.loading = 'lazy';
+      link.append(thumbnail);
+      const credit = document.createElement('p');
+      credit.textContent = image.title + ' · ' + image.credit;
+      if (image.license) {
+        const license = document.createElement(image.licenseUrl ? 'a' : 'span');
+        license.textContent = image.license;
+        if (image.licenseUrl) license.href = image.licenseUrl;
+        credit.append(' · ', license);
+      }
+      item.append(link, credit);
+      gallery.append(item);
+    }
+    notebookContent.append(gallery);
   }
   resume.href = './explore.html?book=' + encodeURIComponent(saved.id);
   notebookWindow.showModal();
@@ -116,17 +144,8 @@ function addBook(book, { alternatePencil = false } = {}) {
   return card;
 }
 
-const defaults = [
-  { id: ' Untitled Notebook', title: 'Untitled', ideas: [] },
-  { id: 'untitled-notebook-2', title: 'Untitled', ideas: [] },
-];
-const stored = sketchbookStorage.read();
-for (const book of defaults) {
-  if (sketchbookStorage.isDeleted(book.id)) continue;
-  addBook(stored.find(entry => entry.id === book.id) ?? book, { alternatePencil: book.id === 'greek-mythology' });
-}
-for (const book of stored) {
-  if (!defaults.some(defaultBook => defaultBook.id === book.id)) addBook(book);
+for (const book of sketchbookStorage.list()) {
+  addBook(book, { alternatePencil: book.id === 'greek-mythology' });
 }
 addCard.querySelector('button').addEventListener('click', () => {
   search.value = '';

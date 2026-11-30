@@ -4,8 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pinimage — PinWork</title>
+  <link rel="icon" type="image/png" href="./assets/favicon.png">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./pinimage.css">
+  <script src="./sketchbook-storage.js" defer></script>
+  <script src="./pinimage.js" defer></script>
 </head>
 <body class="pinimage-page">
   <header class="header">
@@ -30,18 +33,29 @@
   </header>
   <main class="pinimage-main">
     <h1 class="wordmark">Image</h1>
-    <form class="search pinimage-search" role="search" action="https://www.pinterest.com/search/pins/" method="get" target="_blank" rel="noopener">
-      <button type="submit" aria-label="Search images on Pinterest (opens a new tab)"><img src="./assets/SearchIcon.svg" alt=""></button>
+    <form class="search pinimage-search" role="search">
+      <button type="submit" aria-label="Search Openverse images"><img src="./assets/SearchIcon.svg" alt=""></button>
       <input type="search" name="q" aria-label="Find images" placeholder="Tell Us What You Looking for..." required>
     </form>
-    <div class="pinimage-stack">
-      <span class="outline outline-back" aria-hidden="true"></span>
-      <span class="outline outline-middle" aria-hidden="true"></span>
-      <span class="outline outline-front" aria-hidden="true"></span>
-      <div class="pinimage-photo">
-        <img src="./assets/IdeaPhotograph.jpg" alt="Reddish bubbles forming cellular patterns">
+    <section class="pinimage-results" aria-label="Image results" hidden>
+      <div class="pinimage-results-toolbar">
+        <p class="pinimage-status" role="status"></p>
       </div>
-    </div>
+      <ul class="pinimage-results-grid"></ul>
+    </section>
   </main>
+  <dialog class="pinimage-picker" aria-labelledby="pinimage-picker-title">
+    <h2 id="pinimage-picker-title">Add to sketchbook</h2>
+    <form>
+      <label for="pinimage-book">Choose a sketchbook</label>
+      <select id="pinimage-book" required></select>
+      <p class="pinimage-picker-status" role="status"></p>
+      <div class="pinimage-picker-actions">
+        <button class="pill" type="button" data-cancel-image>Cancel</button>
+        <button class="pill" type="submit">Add image</button>
+      </div>
+      <a href="./sketchbook-collection.html">Open Sketchbook Collection</a>
+    </form>
+  </dialog>
 </body>
 </html>

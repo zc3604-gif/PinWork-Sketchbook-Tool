@@ -1,0 +1,134 @@
+const imageSearch = document.querySelector('.pinimage-search');
+const imageQuery = imageSearch.elements.q;
+const imageResults = document.querySelector('.pinimage-results');
+const imageGrid = imageResults.querySelector('.pinimage-results-grid');
+const imageStatus = imageResults.querySelector('.pinimage-status');
+let currentSearch;
+const picker = document.querySelector('.pinimage-picker');
+const bookSelect = picker.querySelector('select');
+const pickerStatus = picker.querySelector('.pinimage-picker-status');
+let imageToSave;
+
+function chooseSketchbook(image, button) {
+  imageToSave = { image, button };
+  const books = sketchbookStorage.list();
+  const placeholder = new Option('Select a sketchbook', '', true, true);
+  placeholder.disabled = true;
+  bookSelect.replaceChildren(placeholder);
+  books.forEach((book, index) => {
+    const duplicate = books.some(entry => entry.id !== book.id && entry.title === book.title);
+    bookSelect.add(new Option(duplicate ? book.title + ' (book ' + (index + 1) + ')' : book.title, book.id));
+  });
+  picker.querySelector('[type="submit"]').disabled = books.length === 0;
+  pickerStatus.textContent = books.length ? '' : 'Create a sketchbook in your collection first.';
+  picker.showModal();
+}
+
+picker.querySelector('[data-cancel-image]').addEventListener('click', () => picker.close());
+picker.querySelector('form').addEventListener('submit', event => {
+  event.preventDefault();
+  if (!sketchbookStorage.addImage(bookSelect.value, imageToSave.image)) {
+    pickerStatus.textContent = 'Could not save to this sketchbook. Try another one.';
+    return;
+  }
+  imageToSave.button.textContent = 'Added';
+  picker.close();
+});
+
+function webUrl(value) {
+  try {
+    const url = new URL(value);
+    return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
+  } catch {
+    return '';
+  }
+}
+
+function updateResultCount() {
+  const count = imageGrid.childElementCount;
+  imageStatus.textContent = count
+    ? count + (count === 1 ? ' Openverse result' : ' Openverse results')
+    : 'No images found. Try a different search.';
+}
+
+function renderImage(result) {
+  const thumbnail = webUrl(result.thumbnail);
+  const source = webUrl(result.foreign_landing_url);
+  if (!thumbnail || !source) return;
+
+  const item = document.createElement('li');
+  const link = document.createElement('a');
+  link.href = source;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+
+  const title = result.title || 'Untitled image';
+  const image = document.createElement('img');
+  image.addEventListener('error', () => {
+    if (!item.isConnected) return;
+    item.remove();
+    updateResultCount();
+  }, { once: true });
+  image.src = thumbnail;
+  image.alt = '';
+  image.loading = 'lazy';
+  const label = document.createElement('strong');
+  label.textContent = title;
+  link.append(image, label);
+
+  const credit = document.createElement('p');
+  credit.textContent = (result.creator || 'Unknown creator') + ' · ';
+  const licenseUrl = webUrl(result.license_url);
+  const license = document.createElement(licenseUrl ? 'a' : 'span');
+  license.textContent = [result.license?.toUpperCase(), result.license_version].filter(Boolean).join(' ');
+  if (licenseUrl) license.href = licenseUrl;
+  credit.append(license);
+  const add = document.createElement('button');
+  add.type = 'button';
+  add.className = 'pill pinimage-add';
+  add.textContent = 'Add';
+  add.setAttribute('aria-label', 'Add ' + title + ' to sketchbook');
+  add.addEventListener('click', () => chooseSketchbook({
+    id: result.id || source,
+    title, thumbnail, source, licenseUrl,
+    credit: result.creator || 'Unknown creator',
+    license: license.textContent,
+  }, add));
+  item.append(link, credit, add);
+  imageGrid.append(item);
+}
+
+imageSearch.addEventListener('submit', async event => {
+  event.preventDefault();
+  const query = imageQuery.value.trim();
+  if (!query) return;
+  currentSearch?.abort();
+  const request = new AbortController();
+  currentSearch = request;
+  imageResults.hidden = false;
+  imageGrid.replaceChildren();
+  imageStatus.textContent = 'Searching Openverse…';
+
+  const endpoint = new URL('https://api.openverse.org/v1/images/');
+  endpoint.searchParams.set('q', query);
+  const resultLimit = 50;
+  const pageSize = 20;
+  endpoint.searchParams.set('page_size', String(pageSize));
+
+  try {
+    for (let offset = 0; offset < resultLimit; offset += pageSize) {
+      endpoint.searchParams.set('page', String(offset / pageSize + 1));
+      const response = await fetch(endpoint, { signal: AbortSignal.any([request.signal, AbortSignal.timeout(15_000)]) });
+      if (!response.ok) throw Error('Openverse HTTP ' + response.status);
+      const { results } = await response.json();
+      if (request.signal.aborted) return;
+      results.slice(0, resultLimit - offset).forEach(renderImage);
+      if (results.length < pageSize) break;
+    }
+    updateResultCount();
+  } catch {
+    if (request.signal.aborted) return;
+    if (imageGrid.childElementCount) updateResultCount();
+    else imageStatus.textContent = 'Openverse is unavailable. Try again.';
+  }
+});

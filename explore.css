@@ -157,7 +157,7 @@
 }
 
 .sketchbook-idea-note {
-  text-align: center;
+  text-align: left;
   display: block;
   width: 100%;
   box-sizing: border-box;
@@ -167,13 +167,16 @@
   resize: none;
   margin: 4px 0 12px;
   padding: 5px 12px;
-  border: 1.5px solid var(--border);
+  border: 0;
   border-radius: 10px;
   background: transparent;
   font: inherit;
+  font-style: italic;
+  font-synthesis: style;
 }
 
 .sketchbook-idea-note:focus { outline: none; }
+.sketchbook-ideas button:focus { outline: 0; }
 
 .sketchbook-idea-note.note-measure {
   position: absolute;
@@ -245,3 +248,63 @@
   from { opacity: .65; }
   to { opacity: 1; }
 }
+
+.sketchbook-image-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 160px));
+  justify-content: center;
+  gap: 12px;
+  list-style: none;
+  padding: 6px 0 8px;
+}
+.sketchbook-saved-image { position: relative; min-width: 0; }
+.sketchbook-saved-image a { display: block; color: inherit; }
+.sketchbook-image-delete {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #fff;
+  color: #5c5c5c;
+  opacity: 0;
+  pointer-events: none;
+}
+.sketchbook-saved-image:hover .sketchbook-image-delete,
+.sketchbook-image-delete:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (hover: none) {
+  .sketchbook-image-delete { opacity: 1; pointer-events: auto; }
+}
+.sketchbook-saved-image img {
+  width: 100%;
+  height: 110px;
+  border-radius: 10px;
+  background: var(--surface);
+  object-fit: contain;
+}
+.sketchbook-saved-image span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 700px) {
+  .sketchbook-saved-image img { height: 86px; }
+}
+
+.sketchbook-idea-heading { display: flex; align-items: center; gap: 8px; }
+.sketchbook-idea-title {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+}
+.sketchbook-idea-title:focus { outline: 0; }
+.restore-note { flex: none; padding-inline: 4px; }
