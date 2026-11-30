@@ -308,3 +308,11 @@
 }
 .sketchbook-idea-title:focus { outline: 0; }
 .restore-note { flex: none; padding-inline: 4px; }
+
+.pinimage-embedded-editor .header,
+.pinimage-embedded-editor .explore-search,
+.pinimage-embedded-editor .topic-panel,
+.pinimage-embedded-editor .explore-collection,
+.pinimage-embedded-editor .back-to-collection { display: none; }
+.pinimage-embedded-editor .explore-main { min-height: 0; padding: 12px 0 0; }
+.pinimage-embedded-editor .sketchbook { margin-top: 0; transform: none; }

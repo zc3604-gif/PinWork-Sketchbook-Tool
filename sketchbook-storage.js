@@ -138,5 +138,13 @@ const sketchbookStorage = (() => {
     return write(book) ? book : null;
   }
 
-  return { read, save, create, remove, isDeleted, list, addImage, removeImage };
+  function remember(id) {
+    try { localStorage.setItem('pinwork.lastSketchbook.v1', id); } catch {}
+  }
+
+  function lastOpened() {
+    try { return localStorage.getItem('pinwork.lastSketchbook.v1'); } catch { return null; }
+  }
+
+  return { read, save, create, remove, isDeleted, list, addImage, removeImage, remember, lastOpened };
 })();

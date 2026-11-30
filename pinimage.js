@@ -4,6 +4,52 @@ const imageResults = document.querySelector('.pinimage-results');
 const imageGrid = imageResults.querySelector('.pinimage-results-grid');
 const imageStatus = imageResults.querySelector('.pinimage-status');
 let currentSearch;
+const sketchbookToggle = document.querySelector('.pinimage-sketchbook-toggle');
+const sketchbookPanel = document.querySelector('#pinimage-sketchbook-panel');
+const activeBookSelect = document.querySelector('#pinimage-active-book');
+const editorFrame = document.querySelector('.pinimage-editor');
+const noSketchbooks = document.querySelector('.pinimage-sketchbook-empty');
+
+function setSketchbookOpen(open) {
+  sketchbookPanel.hidden = !open;
+  sketchbookToggle.setAttribute('aria-expanded', String(open));
+  sketchbookToggle.textContent = open ? 'Fold' : 'Unfold';
+  if (open && editorFrame.contentWindow) {
+    const origin = location.protocol === 'file:' ? '*' : location.origin;
+    editorFrame.contentWindow.postMessage({ type: 'pinwork:refresh-editor' }, origin);
+  }
+}
+
+function openSketchbookEditor(id) {
+  editorFrame.hidden = !id;
+  if (!id) return;
+  sketchbookStorage.remember(id);
+  const url = new URL('./explore.html', location.href);
+  url.searchParams.set('editor', '1');
+  url.searchParams.set('book', id);
+  editorFrame.src = url.href;
+}
+
+const availableBooks = sketchbookStorage.list();
+const requestedId = new URLSearchParams(location.search).get('book') ?? sketchbookStorage.lastOpened();
+availableBooks.forEach(book => activeBookSelect.add(new Option(book.title, book.id)));
+activeBookSelect.value = availableBooks.some(book => book.id === requestedId)
+  ? requestedId
+  : (availableBooks[0]?.id ?? '');
+activeBookSelect.disabled = availableBooks.length === 0;
+noSketchbooks.hidden = availableBooks.length > 0;
+openSketchbookEditor(activeBookSelect.value);
+
+sketchbookToggle.addEventListener('click', () => setSketchbookOpen(sketchbookPanel.hidden));
+activeBookSelect.addEventListener('change', () => openSketchbookEditor(activeBookSelect.value));
+imageQuery.addEventListener('input', () => {
+  if (!imageQuery.value.trim()) {
+    currentSearch?.abort();
+    imageResults.hidden = true;
+    setSketchbookOpen(true);
+  }
+});
+
 const picker = document.querySelector('.pinimage-picker');
 const bookSelect = picker.querySelector('select');
 const pickerStatus = picker.querySelector('.pinimage-picker-status');
@@ -105,6 +151,7 @@ imageSearch.addEventListener('submit', async event => {
   currentSearch?.abort();
   const request = new AbortController();
   currentSearch = request;
+  setSketchbookOpen(false);
   imageResults.hidden = false;
   imageGrid.replaceChildren();
   imageStatus.textContent = 'Searching Openverse…';

@@ -27,10 +27,17 @@ const spreadTemplate = firstSpread.cloneNode(true);
 const titleField = document.querySelector('#book-title');
 const bookUrl = new URL(window.location.href);
 const requestedBook = bookUrl.searchParams.get('book');
-const savedBook = sketchbookStorage.read().find(book => book.id === requestedBook);
+const editorOnly = bookUrl.searchParams.get('editor') === '1' && window.parent !== window;
+const savedBook = (editorOnly ? sketchbookStorage.list() : sketchbookStorage.read()).find(book => book.id === requestedBook);
 let currentBook = savedBook ?? sketchbookStorage.create(titleField.value);
 const selectedIdeas = new Map(currentBook.ideas.map(idea => [idea.key ?? idea.title.toLowerCase(), idea]));
 titleField.value = currentBook.title;
+if (editorOnly) {
+  document.body.classList.add('pinimage-embedded-editor', 'has-open-sketchbook');
+  if (savedBook && !sketchbookStorage.read().some(book => book.id === savedBook.id)) {
+    sketchbookStorage.save(savedBook);
+  }
+}
 
 function saveCurrentBook() {
   currentBook.title = titleField.value.trim() || 'Untitled Sketchbook';
@@ -53,6 +60,7 @@ window.addEventListener('message', event => {
   if (!book) return;
 
   currentBook = book;
+  sketchbookStorage.remember(book.id);
   titleField.value = book.title;
   selectedIdeas.clear();
   for (const idea of book.ideas) selectedIdeas.set(idea.key ?? idea.title.toLowerCase(), idea);
@@ -189,6 +197,7 @@ function createIdeaTitle(idea) {
 }
 
 function paginateSketchbook(edited, newIdea) {
+  if (editorOnly && !sketchbook.offsetWidth) return;
   firstSpread.hidden = false;
   const spreads = [firstSpread];
   sketchbook.querySelectorAll('.sketchbook-pages + .sketchbook-pages').forEach(spread => spread.remove());
@@ -383,6 +392,24 @@ sketchbook.addEventListener('input', editNote);
 sketchbook.addEventListener('compositionend', editNote);
 window.addEventListener('resize', () => paginateSketchbook());
 document.fonts.ready.then(() => paginateSketchbook());
+if (editorOnly) {
+  function refreshEmbeddedImages() {
+    if (!sketchbook.offsetWidth) return;
+    const latest = sketchbookStorage.read().find(book => book.id === currentBook.id);
+    if (!latest || JSON.stringify(latest.images) === JSON.stringify(currentBook.images)) return;
+    currentBook.images = latest.images;
+    paginateSketchbook();
+  }
+
+  window.addEventListener('storage', event => {
+    if (event.key === 'pinwork.sketchbooks.v1') refreshEmbeddedImages();
+  });
+  window.addEventListener('message', event => {
+    const origin = location.protocol === 'file:' ? 'null' : location.origin;
+    if (event.source === window.parent && event.origin === origin &&
+        event.data?.type === 'pinwork:refresh-editor') refreshEmbeddedImages();
+  });
+}
 
 topics.forEach(topic => {
   topic.addEventListener('click', () => {

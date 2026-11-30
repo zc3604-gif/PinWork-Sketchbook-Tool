@@ -7,7 +7,11 @@
   padding: 85px 0 80px;
 }
 .pinimage-main .wordmark { transform: translateX(38px); }
-.pinimage-search { margin-top: 32px; transform: translateX(14px); }
+.pinimage-search {
+  width: min(962px, calc(100% - 48px));
+  transform: translateX(14px);
+}
+.pinimage-search { margin-top: 32px; }
 .pinimage-search input:focus { outline: 0; }
 @media (max-width: 1050px) {
   .pinimage-main .wordmark, .pinimage-search { transform: none; }
@@ -64,3 +68,35 @@
 .pinimage-picker select { display: block; width: 100%; margin-top: 8px; padding: 8px; font: inherit; }
 .pinimage-picker-actions { display: flex; gap: 8px; margin-bottom: 16px; }
 .pinimage-picker form a { color: inherit; font-size: 14px; }
+
+.pinimage-sketchbook { margin-top: 20px; text-align: center; }
+.pinimage-sketchbook-toggle, #pinimage-active-book { width: min(962px, calc(100% - 110px)); }
+.pinimage-sketchbook-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 24px;
+  background: #dedede;
+  color: #222;
+}
+.pinimage-sketchbook-toggle:hover { background: #d3d3d3; }
+.pinimage-sketchbook-toggle::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+.pinimage-sketchbook-toggle[aria-expanded="false"]::after {
+  transform: translateY(2px) rotate(225deg);
+}
+#pinimage-sketchbook-panel { margin-top: 16px; font-size: 14px; }
+#pinimage-active-book {
+  border-radius: 20px;
+  padding: 6px 8px;
+  color: inherit;
+  font: inherit;
+}
+.pinimage-editor { display: block; width: 100%; height: 535px; margin: 12px 0 0; border: 0; }

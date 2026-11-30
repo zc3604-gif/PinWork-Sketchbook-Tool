@@ -37,6 +37,17 @@
       <button type="submit" aria-label="Search Openverse images"><img src="./assets/SearchIcon.svg" alt=""></button>
       <input type="search" name="q" aria-label="Find images" placeholder="Tell Us What You Looking for..." required>
     </form>
+    <section class="pinimage-sketchbook" aria-label="Sketchbook for image search">
+      <button class="pill pinimage-sketchbook-toggle" type="button"
+        aria-controls="pinimage-sketchbook-panel" aria-expanded="true">Fold</button>
+      <div id="pinimage-sketchbook-panel">
+        <select id="pinimage-active-book"></select>
+        <p class="pinimage-sketchbook-empty" hidden>
+          <a href="./sketchbook-collection.html">Create a sketchbook in your collection</a>
+        </p>
+        <iframe class="pinimage-editor" title="Sketchbook editor" hidden></iframe>
+      </div>
+    </section>
     <section class="pinimage-results" aria-label="Image results" hidden>
       <div class="pinimage-results-toolbar">
         <p class="pinimage-status" role="status"></p>
