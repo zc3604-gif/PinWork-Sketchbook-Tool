@@ -144,7 +144,7 @@ export async function loadCommunityStore() {
       const metadata = {
         ownerId: account.uid,
         title: book.title,
-        thumbnail: await imageCoverThumbnail(coverImage, 838 / 544) ||
+        thumbnail: await imageCoverThumbnail(coverImage, 3 / 4) ||
           drawnCoverThumbnail(coverDrawing) || await firstCoverThumbnail(book.images),
         postedAt: firestore.serverTimestamp(),
       };

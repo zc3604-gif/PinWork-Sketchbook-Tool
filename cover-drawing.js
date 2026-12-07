@@ -40,14 +40,14 @@ async function coverImageFromFile(file) {
     await image.decode();
     const canvas = document.createElement('canvas');
     canvas.width = boardWidth;
-    canvas.height = boardHeight;
+    canvas.height = boardWidth * 3 / 4;
     const context = canvas.getContext('2d');
-    const scale = Math.max(boardWidth / image.naturalWidth, boardHeight / image.naturalHeight);
+    const scale = Math.max(canvas.width / image.naturalWidth, canvas.height / image.naturalHeight);
     const width = image.naturalWidth * scale;
     const height = image.naturalHeight * scale;
     context.fillStyle = '#fff';
-    context.fillRect(0, 0, boardWidth, boardHeight);
-    context.drawImage(image, (boardWidth - width) / 2, (boardHeight - height) / 2, width, height);
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
     for (const quality of [0.8, 0.65, 0.5, 0.35]) {
       const cover = canvas.toDataURL('image/jpeg', quality);
       if (cover.startsWith('data:image/jpeg;base64,') && cover.length <= 96_000) return cover;
