@@ -64,6 +64,14 @@
 
 .community-author { display: block; margin-top: 4px; text-align: center; color: #5c5c5c; font-size: 12px; overflow-wrap: anywhere; }
 .community-card-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.community-card-actions .pill { padding: 6px 10px; color: #5c5c5c; }
+.community-card-actions .pill {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  padding: 0;
+  color: #5c5c5c;
+  font: 400 20px/1 system-ui, sans-serif;
+}
 .community-card-actions button[aria-pressed="true"] { background: #ddd; color: #222; }
 .community-nav button[aria-pressed="true"] { background: #ddd; }

@@ -55,12 +55,19 @@ function sketchbookCard(post) {
   }
   function updateLike() {
     const selected = liked?.has(post.id) ?? false;
-    like.textContent = (selected ? 'Liked' : 'Like') + ' · ' + (post.likeCount ?? 0);
+    like.textContent = selected ? '♥' : '♡';
+    const label = selected ? 'Unlike sketchbook' : 'Like sketchbook';
+    const count = post.likeCount ?? 0;
+    like.setAttribute('aria-label', label + ', ' + count + (count === 1 ? ' like' : ' likes'));
+    like.title = label;
     like.setAttribute('aria-pressed', String(selected));
   }
   function updateSave() {
     const selected = saved.has(post.id);
-    save.textContent = selected ? 'Saved' : 'Save';
+    save.textContent = selected ? '★' : '☆';
+    const label = selected ? 'Remove saved sketchbook' : 'Save sketchbook';
+    save.setAttribute('aria-label', label);
+    save.title = label;
     save.setAttribute('aria-pressed', String(selected));
   }
   like.addEventListener('click', async () => {
