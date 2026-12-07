@@ -201,7 +201,19 @@
   justify-content: space-between;
 }
 .sketchbook-turns button { padding: 4px 8px; font-size: 12px; }
-.sketchbook-turns button:disabled { visibility: hidden; }
+.sketchbook-turns .sketchbook-back:disabled { visibility: hidden; }
+.sketchbook-next:disabled { color: #a6a6a6; cursor: default; }
+.sketchbook-forward { display: flex; align-items: center; gap: 2px; }
+.sketchbook-turns .sketchbook-add-page {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  font-size: 16px;
+  line-height: 1;
+}
+.sketchbook-turns .sketchbook-add-page:focus-visible { outline: 2px solid #555; }
 .sketchbook-pages[hidden], .sketchbook-turns[hidden] { display: none; }
 
 /* Hide the editor while keeping its page dimensions measurable. */
@@ -311,12 +323,6 @@
   border-radius: 10px;
   background: var(--surface);
   object-fit: contain;
-}
-.sketchbook-saved-image span {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 @media (max-width: 700px) {
   .sketchbook-saved-image img { height: 86px; }

@@ -130,11 +130,12 @@ function enableImagePlacement(link, tile, image) {
 function saveCurrentBook() {
   currentBook.title = titleField.value.trim() || 'Untitled Sketchbook';
   currentBook.ideas = [...selectedIdeas.values()];
-  if (!sketchbookStorage.save(currentBook)) return;
+  if (!sketchbookStorage.save(currentBook)) return false;
   if (bookUrl.searchParams.get('book') !== currentBook.id) {
     bookUrl.searchParams.set('book', currentBook.id);
     window.history.replaceState(null, '', bookUrl);
   }
+  return true;
 }
 
 titleField.addEventListener('input', saveCurrentBook);
@@ -261,7 +262,9 @@ function isNoteExpanded(idea) {
 const pageTurns = sketchbook.querySelector('.sketchbook-turns');
 const back = pageTurns.querySelector('.sketchbook-back');
 const next = pageTurns.querySelector('.sketchbook-next');
+const addPage = pageTurns.querySelector('.sketchbook-add-page');
 const minimumSketchbookPages = 5;
+let usablePageCount = minimumSketchbookPages;
 let activeSpread = 0;
 
 function showSpread(index) {
@@ -272,11 +275,26 @@ function showSpread(index) {
   back.disabled = activeSpread === 0;
   next.disabled = activeSpread === spreads.length - 1;
   if (document.activeElement === back && back.disabled) next.focus();
-  if (document.activeElement === next && next.disabled) back.focus();
+  if (document.activeElement === next && next.disabled) addPage.focus();
 }
 
 back.addEventListener('click', () => showSpread(activeSpread - 1));
 next.addEventListener('click', () => showSpread(activeSpread + 1));
+addPage.addEventListener('click', () => {
+  const startPage = usablePageCount;
+  const key = 'custom:' + crypto.randomUUID();
+  const idea = { key, title: 'Untitled idea', text: '', startPage };
+  const previousCount = currentBook.minimumPages;
+  currentBook.minimumPages = startPage + 1;
+  selectedIdeas.set(key, idea);
+  if (!saveCurrentBook()) {
+    currentBook.minimumPages = previousCount;
+    selectedIdeas.delete(key);
+    currentBook.ideas = [...selectedIdeas.values()];
+    return;
+  }
+  paginateSketchbook({ idea, selectTitle: true });
+});
 
 function fittingNoteLength(note, text, height) {
   const probe = note.cloneNode(false);
@@ -378,9 +396,8 @@ function paginateSketchbook(edited, newIdea) {
   let caretOffset;
   let destination;
 
-  function nextPage() {
-    pageIndex++;
-    if (pageIndex < pages.length) return;
+  function ensurePage(index) {
+    if (index < pages.length) return;
     const spread = spreadTemplate.cloneNode(true);
     spreads.at(-1).after(spread);
     spreads.push(spread);
@@ -388,6 +405,10 @@ function paginateSketchbook(edited, newIdea) {
       pages.push(page);
       page.setAttribute('aria-label', 'Sketchbook page ' + pages.length);
     }
+  }
+
+  function nextPage() {
+    ensurePage(++pageIndex);
   }
 
   function placeIdea(idea) {
@@ -473,11 +494,9 @@ function paginateSketchbook(edited, newIdea) {
     }
     const thumbnail = document.createElement('img');
     thumbnail.src = image.thumbnail;
-    thumbnail.alt = image.title;
+    thumbnail.alt = image.title || 'Saved image';
     thumbnail.loading = 'lazy';
-    const caption = document.createElement('span');
-    caption.textContent = image.title;
-    link.append(thumbnail, caption);
+    link.append(thumbnail);
     const tile = document.createElement('div');
     tile.className = 'sketchbook-saved-image';
     thumbnail.draggable = false;
@@ -532,16 +551,27 @@ function paginateSketchbook(edited, newIdea) {
       demoIdea = idea;
       continue;
     }
-    if (!galleryPlaced && idea.afterImageCount > 0) placeImageGallery();
+    if (Number.isSafeInteger(idea.startPage) && idea.startPage >= 0) {
+      if (!galleryPlaced) placeImageGallery();
+      if (demoIdea) {
+        placeIdea(demoIdea);
+        demoIdea = undefined;
+      }
+      while (pageIndex < idea.startPage) nextPage();
+    } else if (!galleryPlaced && idea.afterImageCount > 0) {
+      placeImageGallery();
+    }
     placeIdea(idea);
   }
   if (!galleryPlaced) placeImageGallery();
   if (demoIdea) placeIdea(demoIdea);
 
+  usablePageCount = Math.max(minimumSketchbookPages, currentBook.minimumPages ?? 0, pageIndex + 1);
   for (const image of images) {
     if (!image.placement) continue;
     const { page, x, y } = image.placement;
-    while (page >= pages.length) nextPage();
+    usablePageCount = Math.max(usablePageCount, page + 1);
+    while (page >= pages.length) ensurePage(pages.length);
     const tile = createImageTile(image);
     tile.classList.add('is-positioned');
     tile.style.setProperty('--image-x', x * 100 + '%');
@@ -549,13 +579,11 @@ function paginateSketchbook(edited, newIdea) {
     pages[page].parentElement.append(tile);
   }
 
-  while (pages.length < minimumSketchbookPages) nextPage();
-  if (pages.length === minimumSketchbookPages + 1 && pageIndex < minimumSketchbookPages) {
-    const sparePage = pages[minimumSketchbookPages].parentElement;
-    if (!sparePage.querySelector('.is-positioned')) {
-      sparePage.inert = true;
-      sparePage.style.visibility = 'hidden';
-    }
+  while (pages.length < usablePageCount) ensurePage(pages.length);
+  if (pages.length > usablePageCount) {
+    const sparePage = pages[usablePageCount].parentElement;
+    sparePage.inert = true;
+    sparePage.style.visibility = 'hidden';
   }
 
   if (caretField) destination = spreads.indexOf(caretField.closest('.sketchbook-pages'));
