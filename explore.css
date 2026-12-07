@@ -219,6 +219,14 @@
 }
 
 .has-open-sketchbook .explore-collection { display: none; }
+.explore-pinimage-link { display: none; }
+.has-open-sketchbook:not(.pinimage-embedded-editor) .explore-pinimage-link {
+  display: block;
+  width: fit-content;
+  margin: 16px auto 0;
+  color: rgb(34 34 34 / 60%);
+  text-decoration: none;
+}
 .back-to-collection { margin-bottom: 12px; color: #5c5c5c; font-size: 13px; }
 
 .sketchbook.is-opening .sketchbook-pages:not([hidden])::after {
