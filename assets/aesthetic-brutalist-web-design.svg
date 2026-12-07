@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 526">
+  <rect width="760" height="526" fill="#eae8de"/>
+  <g stroke="#111" stroke-width="3" fill="none">
+    <rect x="28" y="26" width="704" height="472"/>
+    <path d="M28 86h704M28 312h704M28 443h704M477 312v131"/>
+  </g>
+  <rect x="29.5" y="87.5" width="701" height="223" fill="#141414"/>
+  <g font-family="Courier New, monospace" font-weight="bold" fill="#111">
+    <text x="48" y="65" font-size="22">INDEX.HTML</text>
+    <text x="709" y="65" font-size="17" text-anchor="end">01 / WEB DESIGN</text>
+    <text x="48" y="350" font-size="18">01 / LAYOUT</text>
+    <text x="48" y="386" font-size="18">02 / TYPOGRAPHY</text>
+    <text x="48" y="421" font-size="18">03 / LINKS</text>
+    <text x="48" y="477" font-size="16">PLAIN HTML • MONOSPACE • HARD EDGES</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-weight="900" fill="#fff" font-size="89">
+    <text x="45" y="183">BRUTALIST</text>
+    <text x="45" y="271">WEB DESIGN</text>
+  </g>
+  <rect x="502" y="336" width="200" height="81" fill="#ddff35" stroke="#111" stroke-width="2"/>
+  <text x="602" y="385" fill="#111" font-family="Courier New, monospace" font-weight="bold" font-size="25" text-anchor="middle">ENTER →</text>
+</svg>

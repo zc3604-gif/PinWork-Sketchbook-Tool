@@ -42,5 +42,213 @@
     ],
     "imageCredit": "Henri de Toulouse-Lautrec, Moulin Rouge: La Goulue, 1891 · The Met",
     "imageSource": "https://www.metmuseum.org/art/collection/search/333990"
+  },
+  {
+    "name": "Cottagecore",
+    "imagePath": "./assets/aesthetic-cottagecore.jpg",
+    "alt": "A thatched cottage with a flower garden",
+    "description": "Wildflowers, soft fabrics, and handmade objects evoke an idealized countryside life centered on gardening, baking, and craft.",
+    "origin": "Online communities drawing on rural imagery",
+    "era": "Late 2010s onward",
+    "tags": [
+      "Pastoral",
+      "Florals",
+      "Handmade"
+    ],
+    "imageCredit": "Oxymoron · CC BY-SA 2.0 · Resized",
+    "imageSource": "https://commons.wikimedia.org/wiki/File:Thatched_cottage_and_beautiful_garden_-_geograph.org.uk_-_1333502.jpg"
+  },
+  {
+    "name": "Dark Academia",
+    "imagePath": "./assets/aesthetic-dark-academia.jpg",
+    "alt": "Wooden bookshelves in the Long Room of Trinity College Dublin",
+    "description": "Old libraries, dark wood, and tweed give studying a moody, romantic atmosphere. The palette is often built around browns, charcoal, and deep greens.",
+    "origin": "Online communities drawing on literary and university imagery",
+    "era": "2010s onward",
+    "tags": [
+      "Libraries",
+      "Tweed",
+      "Muted palette"
+    ],
+    "imageCredit": "Nic McPhee · CC BY-SA 2.0 · Resized",
+    "imageSource": "https://commons.wikimedia.org/wiki/File:Trinity_College_Library-look_in_long_room.jpg"
+  },
+  {
+    "name": "Coquette",
+    "imagePath": "./assets/aesthetic-coquette.jpg",
+    "alt": "A pink and white paper costume with lace, bows, and rose decorations",
+    "description": "Ribbon bows, lace, and pearls turn small decorative details into focal points. Blush pink and cream often give the look a soft, romantic tone.",
+    "origin": "Online fashion communities drawing on vintage romantic styling",
+    "era": "2010s onward",
+    "tags": [
+      "Bows",
+      "Lace",
+      "Pastels"
+    ],
+    "imageCredit": "Unidentified artist · Cooper Hewitt · Public domain · Resized",
+    "imageSource": "https://commons.wikimedia.org/wiki/File:Print,_Paper_Doll_Costume_in_Pink_and_White_Lace,_1876%E2%80%9380_(CH_18344257).jpg"
+  },
+  {
+    "name": "Grunge",
+    "imagePath": "./assets/aesthetic-grunge.jpg",
+    "alt": "Mark Arm of Mudhoney performing live",
+    "description": "Worn denim, oversized flannel, and scuffed boots create a layered, lived-in look. Distressed textures carry that same feeling into graphic design.",
+    "origin": "Pacific Northwest alternative rock culture",
+    "era": "Late 1980s and 1990s, with later revivals",
+    "tags": [
+      "Flannel",
+      "Distressed texture",
+      "Layering"
+    ],
+    "imageCredit": "Daigo Oliva · CC BY-SA 2.0 · Resized",
+    "imageSource": "https://commons.wikimedia.org/wiki/File:Mark_Arm.jpg"
+  },
+  {
+    "name": "Balletcore",
+    "imagePath": "./assets/aesthetic-balletcore.jpg",
+    "alt": "A pair of used ballet pointe shoes",
+    "description": "Wrap cardigans, ballet flats, and sheer layers bring rehearsal clothes into everyday outfits. Soft knitwear and ribbons emphasize movement and texture.",
+    "origin": "Ballet rehearsal wear and online fashion styling",
+    "era": "2020s",
+    "tags": [
+      "Dancewear",
+      "Sheer layers",
+      "Ballet flats"
+    ],
+    "imageCredit": "Bloch · via DPLA · Public domain · Resized",
+    "imageSource": "https://commons.wikimedia.org/wiki/File:Ballet_Point_Shoes_-_DPLA_-_b1a27f256cbd5de06ed507f244c8d0ee.jpg"
+  },
+  {
+    "name": "Gorpcore",
+    "imagePath": "./assets/aesthetic-gorpcore.jpg",
+    "alt": "A hiker with a backpack standing on a rocky summit",
+    "description": "Hiking shoes, fleece, and technical shells bring outdoor gear into everyday streetwear. Pockets, zippers, and adjustable cords are visible parts of the look.",
+    "origin": "Outdoor gear and streetwear",
+    "era": "Late 2010s onward",
+    "tags": [
+      "Technical fabrics",
+      "Outdoor gear",
+      "Utility"
+    ],
+    "imageCredit": "Vian · CC BY-SA 4.0 · Resized",
+    "imageSource": "https://commons.wikimedia.org/wiki/File:Hiker_with_backpack_standing_on_a_rocky_top.jpg"
+  },
+  {
+    "name": "Vaporwave",
+    "imagePath": "./assets/aesthetic-vaporwave.jpg",
+    "alt": "A digital illustration in the vaporwave style",
+    "description": "Pastel gradients, classical statues, and old computer graphics turn familiar commercial imagery into a surreal digital collage.",
+    "origin": "Online music and digital art communities",
+    "era": "Early 2010s onward",
+    "tags": [
+      "Digital collage",
+      "Pastel gradients",
+      "Retro computing"
+    ],
+    "imageCredit": "Kazachstanski nygus · Public domain · Resized",
+    "imageSource": "https://commons.wikimedia.org/wiki/File:Sample_Vaporwave_Artwork.png"
+  },
+  {
+    "name": "Cyberpunk",
+    "imagePath": "./assets/aesthetic-cyberpunk.jpg",
+    "alt": "Neon signs and umbrellas on a rainy street in Shinjuku",
+    "description": "Neon signage, dense city streets, and visible machinery imagine urban life saturated with advanced technology. Bright light often cuts through dark backgrounds.",
+    "origin": "Science fiction literature and film",
+    "era": "1980s onward",
+    "tags": [
+      "Neon",
+      "Urban dystopia",
+      "High tech"
+    ],
+    "imageCredit": "Moyan Brenn · CC BY 2.0 · Resized",
+    "imageSource": "https://commons.wikimedia.org/wiki/File:Tokyo_(16228526461).jpg"
+  },
+  {
+    "name": "Frutiger Aero",
+    "imagePath": "./assets/aesthetic-frutiger-aero.jpg",
+    "alt": "Floating bubbles above bright green grass in sunlight",
+    "description": "Glossy icons, water droplets, and bright green landscapes give digital interfaces a clean, optimistic feel. Glassy highlights make buttons look almost touchable.",
+    "origin": "Consumer software interfaces and advertising",
+    "era": "Mid-2000s to early 2010s, with later online revivals",
+    "tags": [
+      "Glossy icons",
+      "Blue and green",
+      "Translucency"
+    ],
+    "imageCredit": "ThePixelman on Pixabay · CC0 · Resized",
+    "imageSource": "https://commons.wikimedia.org/wiki/File:Frutiger_Aero_Bubbles_And_Grass.jpg"
+  },
+  {
+    "name": "Memphis Design",
+    "imagePath": "./assets/aesthetic-memphis-design.jpg",
+    "description": "Bold geometric shapes, loud colours, and playful patterns turn ordinary objects into graphic compositions. Clashing colours and asymmetry are part of the style.",
+    "origin": "Milan, Italy",
+    "era": "Early 1980s",
+    "tags": [
+      "Bold geometry",
+      "Loud colours",
+      "Playful patterns"
+    ],
+    "alt": "Colourful geometric furniture in a Memphis-Milano collection",
+    "imageCredit": "Dennis Zanone · CC BY-SA 3.0 · Resized",
+    "imageSource": "https://commons.wikimedia.org/wiki/File:Memphis-Milano_Design_Collection.jpg"
+  },
+  {
+    "name": "Brutalist Web Design",
+    "imagePath": "./assets/aesthetic-brutalist-web-design.svg",
+    "description": "Stark blocks, default typefaces, and minimal styling make the page feel raw. Simple layouts and strong contrasts put the structure of the site on display.",
+    "origin": "Global web design culture",
+    "era": "Mid-2010s onward",
+    "tags": [
+      "Stark blocks",
+      "Default fonts",
+      "Minimal styling"
+    ],
+    "alt": "An original brutalist webpage mockup with heavy black blocks, plain type, and exposed borders"
+  },
+  {
+    "name": "Synthwave",
+    "imagePath": "./assets/aesthetic-synthwave.jpg",
+    "description": "Neon grids, sunset gradients, and chrome lettering evoke an imagined 1980s future. Music artwork and digital illustration share the same glowing, high-contrast palette.",
+    "origin": "Online music and design scenes",
+    "era": "Late 2000s onward",
+    "tags": [
+      "Neon grids",
+      "Sunset gradients",
+      "Chrome lettering"
+    ],
+    "alt": "Outrun-inspired retro digital artwork",
+    "imageCredit": "空練 · CC BY-SA 3.0 · Resized",
+    "imageSource": "https://commons.wikimedia.org/wiki/File:Outrun.jpg"
+  },
+  {
+    "name": "Solarpunk",
+    "imagePath": "./assets/aesthetic-solarpunk.jpg",
+    "description": "Green cities, renewable energy, and community-built technology picture a hopeful future. Gardens, gathering spaces, and everyday tools show how people might live more sustainably together.",
+    "origin": "Online speculative fiction and design communities",
+    "era": "2010s onward",
+    "tags": [
+      "Green cities",
+      "Community technology",
+      "Hopeful futures"
+    ],
+    "alt": "Trees and greenery growing on the balconies of Milan’s Bosco Verticale",
+    "imageCredit": "Jeronimo Alcala · CC BY 3.0 · Resized",
+    "imageSource": "https://commons.wikimedia.org/wiki/File:Il_Bosco_Verticale_Milano_Px_(137734459).jpeg"
+  },
+  {
+    "name": "Space Age Design",
+    "imagePath": "./assets/aesthetic-space-age.jpg",
+    "description": "Sleek curves, glossy white plastics, and pod-like forms bring Space Race optimism into everyday objects. Furniture and interiors take cues from spacecraft and imagined futuristic homes.",
+    "origin": "Space Race–era design in Europe and North America",
+    "era": "Late 1950s to early 1970s",
+    "tags": [
+      "Sleek curves",
+      "Moulded plastics",
+      "Space Race"
+    ],
+    "alt": "A sculptural moulded-plastic Panton chair",
+    "imageCredit": "Tokumeigakarinoaoshima · CC0 · Resized",
+    "imageSource": "https://commons.wikimedia.org/wiki/File:Panton_Chair_by_Verner_Panton.JPG"
   }
 ]
