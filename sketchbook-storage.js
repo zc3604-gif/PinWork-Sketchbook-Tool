@@ -30,7 +30,15 @@ export const sketchbookStorage = (() => {
       // Keep edits another PinWork tab or frame made while this query was running.
       const current = records();
       for (const book of current) {
-        if (beforeLoad.get(book.id) !== JSON.stringify(book)) loaded.set(book.id, book);
+        if (beforeLoad.get(book.id) !== JSON.stringify(book)) {
+          loaded.set(book.id, book);
+        } else if (hasLegacyCover(book)) {
+          const saved = loaded.get(book.id);
+          if (!saved?.deleted && !saved?.coverDrawing) {
+            // A rejected Firestore write may have left the only copy in this browser.
+            loaded.set(book.id, { ...(saved ?? book), coverDrawing: book.coverDrawing });
+          }
+        }
       }
       const ordered = current.flatMap(book => {
         const saved = loaded.get(book.id);
@@ -125,8 +133,20 @@ export const sketchbookStorage = (() => {
     }
   }
 
+  function hasLegacyCover(book) {
+    return book.coverDrawing?.some(stroke => Array.isArray(stroke.points[0]));
+  }
+
+  function normalizeCover(book) {
+    if (!hasLegacyCover(book)) return book;
+    return {
+      ...book,
+      coverDrawing: book.coverDrawing.map(stroke => ({ ...stroke, points: stroke.points.flat() })),
+    };
+  }
+
   function read() {
-    return records().filter(book => !book.deleted);
+    return records().filter(book => !book.deleted).map(normalizeCover);
   }
 
   function isDeleted(id) {
@@ -166,7 +186,7 @@ export const sketchbookStorage = (() => {
   function saveCoverDrawing(id, drawing) {
     const book = list().find(entry => entry.id === id);
     if (!book) return false;
-    const updated = { ...book, coverDrawing: drawing };
+    const updated = normalizeCover({ ...book, coverDrawing: drawing });
     if (new TextEncoder().encode(JSON.stringify(updated)).byteLength > 700_000) return false;
     return write(updated);
   }

@@ -5,10 +5,12 @@ const boardWidth = 544;
 const boardHeight = 838;
 
 function drawPath(path, points) {
-  const [first, ...rest] = points;
-  path.setAttribute('d', 'M' + first.join(' ') + (rest.length
-    ? ' L' + rest.map(point => point.join(' ')).join(' ')
-    : ' l0.01 0'));
+  const segments = ['M' + points[0] + ' ' + points[1]];
+  for (let index = 2; index < points.length; index += 2) {
+    segments.push('L' + points[index] + ' ' + points[index + 1]);
+  }
+  if (segments.length === 1) segments.push('l0.01 0');
+  path.setAttribute('d', segments.join(' '));
 }
 
 function createStroke(svg, stroke) {
@@ -64,7 +66,7 @@ export function setupCoverDrawing() {
       const bounds = svg.getBoundingClientRect();
       const stroke = {
         width: Math.max(1, Math.round(Number(brush.value) * boardWidth / bounds.width)),
-        points: [point(event, bounds)],
+        points: point(event, bounds),
       };
       drawing.push(stroke);
       activeStroke = { pointerId: event.pointerId, stroke, path: createStroke(svg, stroke) };
@@ -74,9 +76,8 @@ export function setupCoverDrawing() {
       if (activeStroke?.pointerId !== event.pointerId) return;
       const { stroke, path } = activeStroke;
       const next = point(event, svg.getBoundingClientRect());
-      const previous = stroke.points.at(-1);
-      if (next[0] === previous[0] && next[1] === previous[1]) return;
-      stroke.points.push(next);
+      if (next[0] === stroke.points.at(-2) && next[1] === stroke.points.at(-1)) return;
+      stroke.points.push(...next);
       path.setAttribute('d', path.getAttribute('d').replace(/ l0\.01 0$/, '') + ' L' + next.join(' '));
     }
     svg.addEventListener('pointermove', extendStroke);
