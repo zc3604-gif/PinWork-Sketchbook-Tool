@@ -220,7 +220,7 @@
 
 .has-open-sketchbook .explore-collection { display: none; }
 .explore-pinimage-link { display: none; }
-.has-open-sketchbook:not(.pinimage-embedded-editor) .explore-pinimage-link {
+.explore-page:not(.pinimage-embedded-editor) .explore-pinimage-link {
   display: block;
   width: fit-content;
   margin: 16px auto 0;
