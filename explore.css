@@ -259,6 +259,8 @@
 }
 .sketchbook-saved-image { position: relative; min-width: 0; }
 .sketchbook-saved-image a { display: block; color: inherit; }
+.sketchbook-saved-image a[draggable="true"] { cursor: grab; }
+.sketchbook-saved-image.image-drop-target { outline: 2px solid #5c5c5c; outline-offset: 3px; }
 .sketchbook-image-delete {
   position: absolute;
   top: 5px;

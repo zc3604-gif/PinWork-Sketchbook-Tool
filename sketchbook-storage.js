@@ -184,6 +184,16 @@ export const sketchbookStorage = (() => {
     return write({ ...book, images: [...images, image] });
   }
 
+  function moveImage(bookId, imageId, targetId) {
+    const book = read().find(entry => entry.id === bookId);
+    const from = book?.images?.findIndex(image => image.id === imageId) ?? -1;
+    const to = book?.images?.findIndex(image => image.id === targetId) ?? -1;
+    if (from < 0 || to < 0 || from === to) return null;
+    const [image] = book.images.splice(from, 1);
+    book.images.splice(to, 0, image);
+    return write(book) ? book.images : null;
+  }
+
   function removeImage(bookId, imageId) {
     const book = read().find(entry => entry.id === bookId);
     const index = book?.images?.findIndex(image => image.id === imageId) ?? -1;
@@ -203,7 +213,7 @@ export const sketchbookStorage = (() => {
     try { return localStorage.getItem(lastOpenedKey); } catch { return null; }
   }
 
-  return { initialize, isStorageEvent, read, save, create, remove, isDeleted, list, addImage, removeImage, remember, lastOpened };
+  return { initialize, isStorageEvent, read, save, create, remove, isDeleted, list, addImage, moveImage, removeImage, remember, lastOpened };
 })();
 
 await sketchbookStorage.initialize();
