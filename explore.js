@@ -101,7 +101,7 @@ function enableImagePlacement(link, tile, image) {
   link.addEventListener('pointerup', event => {
     if (drag?.id !== event.pointerId || !drag.preview) return;
     const { offsetX, offsetY, height } = drag;
-    const page = [...sketchbook.querySelectorAll('.sketchbook-pages:not([hidden]) :is(.left-notes, .right-notes)')]
+    const page = [...sketchbook.querySelectorAll('.sketchbook-pages:not([hidden]) :is(.left-notes, .right-notes):not([inert])')]
       .find(element => {
         const bounds = element.getBoundingClientRect();
         return event.clientX >= bounds.left && event.clientX <= bounds.right &&
@@ -184,6 +184,7 @@ function isNoteExpanded(idea) {
 const pageTurns = sketchbook.querySelector('.sketchbook-turns');
 const back = pageTurns.querySelector('.sketchbook-back');
 const next = pageTurns.querySelector('.sketchbook-next');
+const minimumSketchbookPages = 5;
 let activeSpread = 0;
 
 function showSpread(index) {
@@ -464,6 +465,15 @@ function paginateSketchbook(edited, newIdea) {
     tile.style.setProperty('--image-x', x * 100 + '%');
     tile.style.setProperty('--image-y', y * 100 + '%');
     pages[page].parentElement.append(tile);
+  }
+
+  while (pages.length < minimumSketchbookPages) nextPage();
+  if (pages.length === minimumSketchbookPages + 1 && pageIndex < minimumSketchbookPages) {
+    const sparePage = pages[minimumSketchbookPages].parentElement;
+    if (!sparePage.querySelector('.is-positioned')) {
+      sparePage.inert = true;
+      sparePage.style.visibility = 'hidden';
+    }
   }
 
   if (caretField) destination = spreads.indexOf(caretField.closest('.sketchbook-pages'));
