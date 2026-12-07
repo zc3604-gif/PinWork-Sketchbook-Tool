@@ -291,7 +291,7 @@
 .left-notes, .right-notes { position: relative; }
 .sketchbook-delete-page {
   position: absolute;
-  top: 3px;
+  top: 13px;
   z-index: 2;
   width: 36px;
   height: 28px;
@@ -300,11 +300,11 @@
   color: #5c5c5c;
   font-size: 18px;
 }
-.left-notes > .sketchbook-delete-page { left: 100px; }
-.right-notes > .sketchbook-delete-page { right: 100px; }
+.left-notes > .sketchbook-delete-page { left: 75px; }
+.right-notes > .sketchbook-delete-page { right: 75px; }
 .sketchbook-delete-page:disabled { visibility: hidden; }
 @media (max-width: 700px) {
-  .sketchbook-delete-page { top: -25px; }
+  .sketchbook-delete-page { top: -15px; }
 }
 .sketchbook-saved-image.is-positioned, .sketchbook-image-drag-preview {
   font: 500 14px/22px 'Kaisei HarunoUmi', Georgia, serif;
