@@ -2,12 +2,41 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+    match /communityReactions/{userId}/likes/{postId} {
+      function postPath() {
+        return /databases/$(database)/documents/communityPosts/$(postId);
+      }
+      function isOwner() {
+        return request.auth != null && request.auth.uid == userId;
+      }
+      allow get, list: if isOwner();
+      allow create: if isOwner() && request.resource.data.keys().hasOnly(['postId']) &&
+        request.resource.data.postId == postId &&
+        getAfter(postPath()).data.likeCount == get(postPath()).data.get('likeCount', 0) + 1;
+      allow delete: if isOwner() &&
+        getAfter(postPath()).data.likeCount == get(postPath()).data.get('likeCount', 0) - 1;
+    }
+
     match /communityPosts/{postId} {
+      function reactionPath() {
+        return /databases/$(database)/documents/communityReactions/$(request.auth.uid)/likes/$(postId);
+      }
+
+      allow update: if request.auth != null &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likeCount']) &&
+        request.resource.data.likeCount is int && request.resource.data.likeCount >= 0 &&
+        ((!exists(reactionPath()) && existsAfter(reactionPath()) &&
+          request.resource.data.likeCount == resource.data.get('likeCount', 0) + 1) ||
+         (exists(reactionPath()) && !existsAfter(reactionPath()) &&
+          request.resource.data.likeCount == resource.data.get('likeCount', 0) - 1));
       allow get: if true;
       allow list: if request.query.limit <= 40;
       allow create: if request.auth != null &&
         postId.matches('^[A-Za-z0-9]{20}$') &&
-        request.resource.data.keys().hasOnly(['ownerId', 'title', 'coverSeed', 'thumbnail', 'postedAt']) &&
+        request.resource.data.keys().hasOnly(['ownerId', 'title', 'coverSeed', 'thumbnail', 'postedAt', 'authorName', 'likeCount']) &&
+        (request.resource.data.get('authorName', '') == '' ||
+         request.resource.data.authorName == request.auth.token.get('name', '')) &&
+        request.resource.data.get('likeCount', 0) == 0 &&
         request.resource.data.ownerId == request.auth.uid &&
         request.resource.data.title is string &&
         (request.resource.data.coverSeed == null || request.resource.data.coverSeed is int) &&

@@ -21,6 +21,7 @@
     <nav class="community-nav" aria-label="Main navigation">
       <a class="pill" href="./index.html">Home</a>
       <a class="pill" href="./sketchbook-collection.html">Sketchbook Collection</a>
+      <button class="pill" id="community-saved-toggle" type="button" aria-pressed="false">Saved</button>
     </nav>
   </header>
   <main class="community">
@@ -34,6 +35,11 @@
       <h2 id="featured-title">Featured</h2>
       <p id="featured-message" class="community-message">Loading sketchbooks…</p>
       <div class="community-grid" id="featured"></div>
+    </section>
+    <section class="community-section" id="community-saved-section" aria-labelledby="saved-title" hidden>
+      <h1 id="saved-title">Saved sketchbooks</h1>
+      <p id="saved-message" class="community-message"></p>
+      <div class="community-grid" id="saved"></div>
     </section>
   </main>
 </body>

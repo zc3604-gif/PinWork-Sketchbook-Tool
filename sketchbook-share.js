@@ -83,6 +83,11 @@ async function loadSnapshot() {
       const store = await loadCommunityStore();
       const post = await store.get(postId);
       book = post?.book;
+      if (post) {
+        const author = document.querySelector('#shared-author');
+        author.textContent = post.authorName?.trim() ? 'By ' + post.authorName : 'By a PinWork member';
+        author.hidden = false;
+      }
       if (post && (await store.user())?.uid === post.ownerId) {
         const remove = document.querySelector('#remove-community-post');
         remove.hidden = false;

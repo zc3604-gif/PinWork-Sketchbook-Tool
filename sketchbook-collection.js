@@ -36,7 +36,7 @@ postButton.addEventListener('click', async () => {
       postStatus.textContent = 'Sign in from Home to post a sketchbook.';
       return;
     }
-    if (!window.confirm('Post "' + snapshot.title + '" to Community? Anyone can view the title, ideas, notes, and saved search images. Personal uploads stay private.')) {
+    if (!window.confirm('Post "' + snapshot.title + '" to Community? Anyone can view your display name, the title, ideas, notes, and saved search images. Personal uploads stay private.')) {
       postStatus.hidden = true;
       return;
     }
