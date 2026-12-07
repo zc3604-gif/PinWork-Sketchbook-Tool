@@ -1,5 +1,4 @@
 import { communityImageUrl } from './community-posts.js';
-import { geometricCover } from './sketchbook-cover.js';
 
 export function sketchbookCardLink(post) {
   const link = document.createElement('a');
@@ -10,9 +9,7 @@ export function sketchbookCardLink(post) {
   const face = document.createElement('span');
   face.className = 'community-cover-face';
   const thumbnail = communityImageUrl(post.thumbnail);
-  if (Number.isInteger(post.coverSeed)) {
-    face.append(geometricCover(post.coverSeed));
-  } else if (thumbnail) {
+  if (thumbnail) {
     const img = document.createElement('img');
     img.src = thumbnail;
     img.alt = '';

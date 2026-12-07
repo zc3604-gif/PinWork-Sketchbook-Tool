@@ -65,7 +65,7 @@ export async function loadCommunityStore() {
       if (selected) await firestore.setDoc(ref, { savedAt: firestore.serverTimestamp() });
       else await firestore.deleteDoc(ref);
     },
-    async publish(book, coverSeed) {
+    async publish(book) {
       const account = await requireUser();
       const post = firestore.doc(posts);
       const { name } = (await account.getIdTokenResult()).claims;
@@ -73,7 +73,6 @@ export async function loadCommunityStore() {
       const metadata = {
         ownerId: account.uid,
         title: book.title,
-        coverSeed: Number.isInteger(coverSeed) ? coverSeed : null,
         thumbnail: book.images.map(image => communityImageUrl(image.thumbnail)).find(Boolean) ?? '',
         postedAt: firestore.serverTimestamp(),
       };

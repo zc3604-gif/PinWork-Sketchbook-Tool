@@ -1,5 +1,4 @@
 import { loadCommunityStore } from './community-posts.js';
-import { geometricCover } from './sketchbook-cover.js';
 import { renderSnapshot } from './sketchbook-share.js';
 import { sketchbookStorage } from './sketchbook-storage.js';
 
@@ -43,7 +42,7 @@ postButton.addEventListener('click', async () => {
     const book = sketchbookStorage.read().find(entry => entry.id === id);
     if (!book) return;
     postStatus.textContent = 'Posting sketchbook…';
-    await store.publish(snapshot, book.coverSeed);
+    await store.publish(snapshot);
     if (notebookWindow.open && sharedBookId === id) location.href = './community.html?posted=1';
   } catch (error) {
     console.error('Could not post sketchbook.', error);
@@ -201,23 +200,6 @@ function addBook(book, { alternatePencil = false } = {}) {
   const card = template.content.firstElementChild.cloneNode(true);
   const name = card.querySelector('.cover-name');
   const edit = card.querySelector('.cover-edit');
-  const cover = card.querySelector('.cover-front');
-  const coverButton = card.querySelector('.cover-design');
-
-  function showCover(seed) {
-    cover.replaceChildren(geometricCover(seed));
-    card.classList.add('has-cover-design');
-    coverButton.lastChild.nodeValue = ' Shuffle Cover';
-  }
-
-  if (Number.isInteger(book.coverSeed)) showCover(book.coverSeed);
-  if (isEmbedded) {
-    coverButton.disabled = false;
-    coverButton.addEventListener('click', () => {
-      const seed = Math.floor(Math.random() * 2 ** 32);
-      if (sketchbookStorage.setCover(book.id, seed)) showCover(seed);
-    });
-  }
   name.value = title;
   const open = card.querySelector('.cover-action');
   open.setAttribute('aria-label', 'Open ' + title);
