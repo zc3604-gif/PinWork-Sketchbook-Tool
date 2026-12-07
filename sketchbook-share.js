@@ -27,21 +27,26 @@ export function renderSnapshot(book, doc = document) {
   }
   const images = doc.querySelector('.shared-images');
   for (const image of book.images) {
-    const thumbnail = safeWebUrl(image?.thumbnail);
+    const uploaded = doc !== document && image?.uploaded === true;
+    const thumbnail = uploaded && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(image.thumbnail)
+      ? image.thumbnail
+      : safeWebUrl(image?.thumbnail);
     const source = safeWebUrl(image?.source);
-    if (!thumbnail || !source) continue;
+    if (!thumbnail || (!uploaded && !source)) continue;
     const item = doc.createElement('li');
-    const link = doc.createElement('a');
-    link.href = source;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
+    const link = doc.createElement(uploaded ? 'div' : 'a');
+    if (!uploaded) {
+      link.href = source;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+    }
     const img = doc.createElement('img');
     img.src = thumbnail;
     img.alt = image.title || 'Saved image';
     img.loading = doc === document ? 'lazy' : 'eager';
     link.append(img);
     const credit = doc.createElement('p');
-    credit.textContent = img.alt + ' · ' + (image.credit || 'Unknown creator');
+    credit.textContent = uploaded ? img.alt : img.alt + ' · ' + (image.credit || 'Unknown creator');
     if (image.license) {
       const url = safeWebUrl(image.licenseUrl);
       const license = doc.createElement(url ? 'a' : 'span');

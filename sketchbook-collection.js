@@ -16,19 +16,20 @@ const shareField = sharePanel.querySelector('input');
 const shareStatus = sharePanel.querySelector('.notebook-share-status');
 let sharedBookId;
 
-function notebookSnapshot() {
+function notebookSnapshot(includeUploads = false) {
   const book = sketchbookStorage.read().find(entry => entry.id === sharedBookId);
   if (!book) return null;
   return {
     title: book.title,
     ideas: book.ideas.map(({ title, text }) => ({ title, text })),
-    images: (book.images ?? []).map(({ title, thumbnail, source, credit, license, licenseUrl }) =>
-      ({ title, thumbnail, source, credit, license, licenseUrl })),
+    images: (book.images ?? []).filter(image => includeUploads || !image.uploaded)
+      .map(({ title, thumbnail, source, credit, license, licenseUrl, uploaded }) =>
+        ({ title, thumbnail, source, credit, license, licenseUrl, uploaded })),
   };
 }
 
 document.querySelector('#export-sketchbook').addEventListener('click', () => {
-  const snapshot = notebookSnapshot();
+  const snapshot = notebookSnapshot(true);
   if (!snapshot) return;
   const preview = window.open('', '_blank');
   if (!preview) {

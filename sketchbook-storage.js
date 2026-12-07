@@ -191,6 +191,23 @@ export const sketchbookStorage = (() => {
     return write({ ...book, images: [...images, image] });
   }
 
+  function addUploads(id, uploads) {
+    const book = list().find(entry => entry.id === id);
+    if (!book) return { added: 0, images: null };
+    book.images ??= [];
+    const encoder = new TextEncoder();
+    let remaining = 700_000 - encoder.encode(JSON.stringify(book)).byteLength;
+    let added = 0;
+    for (const image of uploads) {
+      const size = encoder.encode(JSON.stringify(image)).byteLength + 1;
+      if (size > remaining) continue;
+      book.images.push(image);
+      remaining -= size;
+      added++;
+    }
+    return added && write(book) ? { added, images: book.images } : { added: 0, images: null };
+  }
+
   function placeImage(bookId, imageId, placement) {
     const book = read().find(entry => entry.id === bookId);
     const image = book?.images?.find(entry => entry.id === imageId);
@@ -218,7 +235,7 @@ export const sketchbookStorage = (() => {
     try { return localStorage.getItem(lastOpenedKey); } catch { return null; }
   }
 
-  return { initialize, isStorageEvent, read, save, setCover, create, remove, isDeleted, list, addImage, placeImage, removeImage, remember, lastOpened };
+  return { initialize, isStorageEvent, read, save, setCover, create, remove, isDeleted, list, addImage, addUploads, placeImage, removeImage, remember, lastOpened };
 })();
 
 await sketchbookStorage.initialize();

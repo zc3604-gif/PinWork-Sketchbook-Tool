@@ -77,6 +77,11 @@
   text-align: center;
 }
 .book-title:focus { outline: 0; }
+.sketchbook-upload { position: relative; margin: -18px 0 14px; text-align: center; }
+.sketchbook-upload label { display: inline-block; }
+.sketchbook-upload input { position: absolute; width: 1px; height: 1px; padding: 0; clip-path: inset(50%); }
+.sketchbook-upload:focus-within label { outline: 2px solid #555; outline-offset: 4px; }
+.sketchbook-upload-status { margin: 8px 0 0; font-size: 12px; color: #5c5c5c; }
 .sketchbook label[for] { cursor: pointer; }
 .sketchbook-pages {
   position: relative;
@@ -258,8 +263,8 @@
   padding: 6px 0 8px;
 }
 .sketchbook-saved-image { position: relative; min-width: 0; }
-.sketchbook-saved-image a { display: block; color: inherit; cursor: grab; touch-action: none; }
-.sketchbook-saved-image a:active { cursor: grabbing; }
+.sketchbook-saved-image :is(a, .uploaded-thumbnail) { display: block; color: inherit; cursor: grab; touch-action: none; }
+.sketchbook-saved-image :is(a, .uploaded-thumbnail):active { cursor: grabbing; }
 .left-notes, .right-notes { position: relative; }
 .sketchbook-saved-image.is-positioned, .sketchbook-image-drag-preview {
   font: 500 14px/22px 'Kaisei HarunoUmi', Georgia, serif;
@@ -337,6 +342,25 @@
 .pinimage-embedded-editor .back-to-collection { display: none; }
 .pinimage-embedded-editor .explore-main { min-height: 0; padding: 12px 0 0; }
 .pinimage-embedded-editor .sketchbook { margin-top: 0; transform: none; }
+.pinimage-embedded-editor .sketchbook-upload {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  z-index: 2;
+  margin: 0;
+  transform: translateX(-50%);
+}
+.pinimage-embedded-editor .sketchbook-upload label { padding: 4px 10px; white-space: nowrap; }
+.pinimage-embedded-editor .sketchbook-upload-status {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: max-content;
+  max-width: 220px;
+  transform: translateX(-50%);
+  padding: 4px 8px;
+  background: #fff;
+}
 
 .collection-popup-editor .sketchbook-heading { display: none; }
 .collection-popup-editor .explore-main { padding: 0; }

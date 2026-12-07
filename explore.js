@@ -139,6 +139,82 @@ function saveCurrentBook() {
 
 titleField.addEventListener('input', saveCurrentBook);
 
+const uploadInput = document.querySelector('#sketchbook-upload-input');
+const uploadStatus = document.querySelector('.sketchbook-upload-status');
+
+async function imageThumbnail(file) {
+  if (!/^image\/(jpeg|png|webp|gif|avif)$/.test(file.type)) throw Error('Unsupported image');
+  const url = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('2d', { alpha: false });
+    for (const edge of [480, 320, 240, 160]) {
+      const scale = Math.min(1, edge / Math.max(image.naturalWidth, image.naturalHeight));
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+      context.fillStyle = '#fff';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const thumbnail = canvas.toDataURL('image/jpeg', 0.76);
+      if (thumbnail.startsWith('data:image/jpeg;base64,') && thumbnail.length <= 96_000) return thumbnail;
+    }
+    throw Error('Could not prepare image thumbnail');
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+uploadInput.addEventListener('change', async () => {
+  const files = [...uploadInput.files];
+  uploadInput.value = '';
+  if (!files.length) return;
+  const book = currentBook;
+  uploadInput.disabled = true;
+  uploadStatus.hidden = false;
+  uploadStatus.textContent = 'Preparing images…';
+  const uploads = [];
+  try {
+    for (const file of files) {
+      try {
+        uploads.push({
+          id: crypto.randomUUID(),
+          title: file.name,
+          thumbnail: await imageThumbnail(file),
+          uploaded: true,
+        });
+      } catch (error) {
+        console.error('Could not prepare upload.', error);
+      }
+    }
+    if (book !== currentBook) return;
+    if (!uploads.length) {
+      uploadStatus.textContent = 'No images could be opened. Try JPEG, PNG, WebP, GIF, or AVIF.';
+      return;
+    }
+    if (!sketchbookStorage.read().some(entry => entry.id === book.id)) saveCurrentBook();
+    const { added, images } = sketchbookStorage.addUploads(book.id, uploads);
+    if (!images) {
+      uploadStatus.textContent = 'Could not save these images. Try a smaller selection or remove an existing image.';
+      return;
+    }
+    book.images = images;
+    paginateSketchbook();
+    const firstAdded = images[images.length - added];
+    const tile = sketchbook.querySelector('[data-image-id="' + CSS.escape(firstAdded.id) + '"]');
+    if (tile) {
+      const spread = tile.closest('.sketchbook-pages');
+      showSpread([...sketchbook.querySelectorAll('.sketchbook-pages')].indexOf(spread));
+    }
+    uploadStatus.textContent = added === files.length ? '' : 'Added ' + added + ' of ' + files.length + ' images.';
+    uploadStatus.hidden = added === files.length;
+  } finally {
+    uploadInput.disabled = false;
+  }
+});
+
 const collectionFrame = document.querySelector('.explore-collection');
 const backToCollection = sketchbook.querySelector('.back-to-collection');
 window.addEventListener('message', event => {
@@ -148,6 +224,7 @@ window.addEventListener('message', event => {
   if (!book) return;
 
   currentBook = book;
+  uploadStatus.hidden = true;
   sketchbookStorage.remember(book.id);
   titleField.value = book.title;
   selectedIdeas.clear();
@@ -385,10 +462,15 @@ function paginateSketchbook(edited, newIdea) {
     }
   }
   function createImageTile(image) {
-    const link = document.createElement('a');
-    link.href = image.source;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
+    const link = document.createElement(image.uploaded ? 'div' : 'a');
+    if (image.uploaded) {
+      link.className = 'uploaded-thumbnail';
+      link.tabIndex = 0;
+    } else {
+      link.href = image.source;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+    }
     const thumbnail = document.createElement('img');
     thumbnail.src = image.thumbnail;
     thumbnail.alt = image.title;
