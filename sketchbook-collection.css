@@ -146,6 +146,20 @@
   text-decoration: none;
 }
 .collection-embedded .collection-frame { margin-top: 18px; }
+.cover-design { display: none; }
+.collection-embedded .cover-design {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  position: absolute;
+  top: 50%;
+  left: 136px;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  color: #5c5c5c;
+  cursor: default;
+}
+.cover-design span { font-size: 16px; line-height: 1; }
 
 
 .notebook-window-actions {
