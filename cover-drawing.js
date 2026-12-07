@@ -38,6 +38,12 @@ export function setupCoverDrawing() {
   const brush = dialog.querySelector('input[type="range"]');
   const size = dialog.querySelector('output');
   const status = dialog.querySelector('.cover-drawing-status');
+  const undo = dialog.querySelector('[data-undo-cover]');
+  const history = [];
+
+  function updateUndo() {
+    undo.disabled = history.length === 0;
+  }
   let bookId;
   let applyCover;
   let drawing;
@@ -68,6 +74,8 @@ export function setupCoverDrawing() {
         width: Math.max(1, Math.round(Number(brush.value) * boardWidth / bounds.width)),
         points: point(event, bounds),
       };
+      history.push(null);
+      updateUndo();
       drawing.push(stroke);
       activeStroke = { pointerId: event.pointerId, stroke, path: createStroke(svg, stroke) };
       svg.setPointerCapture(event.pointerId);
@@ -91,9 +99,22 @@ export function setupCoverDrawing() {
   }
 
   dialog.querySelector('[data-clear-cover]').addEventListener('click', () => {
+    if (!drawing.length) return;
+    history.push(drawing);
+    updateUndo();
     drawing = [];
     activeStroke = undefined;
     status.hidden = true;
+    draw(drawing);
+  });
+  undo.addEventListener('click', () => {
+    if (!history.length) return;
+    const previous = history.pop();
+    if (previous) drawing = previous;
+    else drawing.pop();
+    activeStroke = undefined;
+    status.hidden = true;
+    updateUndo();
     draw(drawing);
   });
   dialog.querySelector('[data-cancel-cover]').addEventListener('click', () => dialog.close());
@@ -127,6 +148,8 @@ export function setupCoverDrawing() {
       bookId = book.id;
       applyCover = setCover;
       drawing = structuredClone(latest.coverDrawing ?? []);
+      history.length = 0;
+      updateUndo();
       activeStroke = undefined;
       status.hidden = true;
       draw(drawing);
