@@ -1,0 +1,46 @@
+[
+  {
+    "name": "Organic Abstraction",
+    "imagePath": "./assets/IdeaPhotograph.jpg",
+    "alt": "Reddish bubbles forming a cellular pattern",
+    "description": "Rounded shapes and flowing contours echo the forms of plants, cells, and bodies. The shapes feel familiar even when they depict nothing specific.",
+    "origin": "European avant-garde, later international",
+    "era": "Early to mid-20th century",
+    "tags": [
+      "Biomorphic",
+      "Organic forms",
+      "Texture"
+    ],
+    "sidewaysImage": true
+  },
+  {
+    "name": "Ukiyo-e",
+    "imagePath": "./assets/aesthetic-great-wave.jpg",
+    "alt": "Hokusai’s Great Wave, with blue water arching above boats and Mount Fuji in the distance",
+    "description": "Crisp outlines, flat areas of color, and bold cropping give these Japanese woodblock prints their distinctive rhythm. Hokusai’s wave turns the foam into a pattern of sharp, repeating shapes.",
+    "origin": "Japan, especially Edo (now Tokyo)",
+    "era": "Edo period, 1603–1868",
+    "tags": [
+      "Woodblock print",
+      "Prussian blue",
+      "Landscape"
+    ],
+    "imageCredit": "Katsushika Hokusai, The Great Wave, ca. 1830–32 · The Met",
+    "imageSource": "https://www.metmuseum.org/art/collection/search/36491"
+  },
+  {
+    "name": "Art Nouveau",
+    "imagePath": "./assets/aesthetic-moulin-rouge.jpg",
+    "alt": "Toulouse-Lautrec’s Moulin Rouge poster, with silhouetted spectators and a dancer in white",
+    "description": "Sinuous outlines and decorative forms bring lettering and illustration into one composition. Belle Époque posters used strong silhouettes and broad areas of color to catch the eye from the street.",
+    "origin": "Europe, with prominent centers in France and Belgium",
+    "era": "1890s to early 1910s",
+    "tags": [
+      "Poster design",
+      "Curved lines",
+      "Belle Époque"
+    ],
+    "imageCredit": "Henri de Toulouse-Lautrec, Moulin Rouge: La Goulue, 1891 · The Met",
+    "imageSource": "https://www.metmuseum.org/art/collection/search/333990"
+  }
+]

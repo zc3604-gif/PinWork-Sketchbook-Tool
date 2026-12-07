@@ -6,6 +6,7 @@
   <title>PinWork</title>
   <link rel="icon" type="image/png" href="./assets/favicon.png">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./aesthetics.css">
   <script src="./script.js" defer></script>
 </head>
 <body>
@@ -41,30 +42,40 @@
       <a class="pill" href="./pinimage.html">Pinimage</a>
       <a class="pill" href="./community.html">Community</a>
     </nav>
-    <section class="featured" id="stacks" aria-label="Featured stack">
-      <button class="stack" id="featured-pin" type="button" data-open-pin aria-label="Open featured pin">
-        <span class="outline outline-back" aria-hidden="true"></span>
-        <span class="outline outline-middle" aria-hidden="true"></span>
-        <span class="outline outline-front" aria-hidden="true"></span>
-        <span class="pin-image featured-image">
-          <img src="./assets/IdeaPhotograph.jpg" alt="Reddish bubbles forming cellular patterns">
-        </span>
-        <span class="stack-copy">
-          <span>Reddish bubbles  delicate cellular patterns, a dreamy blend of organic abstraction and biomorphic aesthetics, echoed in vascular lines and marbled textures.</span>
-          <span>#OrganicAbstract #Biomorphic #TextureInspiration</span>
-        </span>
-      </button>
+    <section class="featured" id="stacks" aria-label="Aesthetic discovery">
+      <div class="aesthetic-stack">
+        <span class="aesthetic-layer aesthetic-layer-back" aria-hidden="true"></span>
+        <span class="aesthetic-layer aesthetic-layer-middle" aria-hidden="true"></span>
+        <div class="aesthetic-card">
+          <div class="aesthetic-card-inner">
+            <button class="aesthetic-face aesthetic-front" type="button" aria-label="Flip aesthetic card" disabled>
+              <span class="aesthetic-art" hidden>
+                <img alt="">
+                <span class="aesthetic-image-error" hidden>Image unavailable</span>
+              </span>
+              <span class="aesthetic-name" data-aesthetic-name></span>
+            </button>
+            <article class="aesthetic-face aesthetic-back" id="aesthetic-details" aria-hidden="true" inert>
+              <h2 class="aesthetic-name" data-aesthetic-name></h2>
+              <p class="aesthetic-description"></p>
+              <dl class="aesthetic-facts">
+                <div><dt>Origin</dt><dd data-aesthetic-origin></dd></div>
+                <div><dt>Era</dt><dd data-aesthetic-era></dd></div>
+              </dl>
+              <ul class="aesthetic-tags" aria-label="Tags"></ul>
+              <a class="aesthetic-credit" target="_blank" rel="noopener noreferrer" hidden></a>
+            </article>
+          </div>
+        </div>
+      </div>
+      <div class="aesthetic-controls">
+        <button class="pill aesthetic-shuffle" type="button" disabled>Shuffle</button>
+        <button class="pill aesthetic-flip" type="button" aria-controls="aesthetic-details" aria-expanded="false" disabled>Flip card</button>
+      </div>
+      <p class="aesthetic-status" role="status">Loading aesthetics…</p>
     </section>
   </main>
 
-  <dialog class="pin-dialog" aria-labelledby="pin-title">
-    <form method="dialog"><button class="pill">Close</button></form>
-    <div class="pin-image featured-image">
-      <img src="./assets/IdeaPhotograph.jpg" alt="Reddish bubbles forming cellular patterns">
-    </div>
-    <h2 id="pin-title">Organic abstraction</h2>
-    <p>Reddish bubbles form delicate cellular patterns and marbled textures.</p>
-  </dialog>
   <footer class="site-footer"><a href="./privacy.html">Privacy Policy</a></footer>
   <script type="module" src="./firebase.js"></script>
   <script type="module">
