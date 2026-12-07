@@ -31,21 +31,23 @@
   background: #fff;
 }
 .community-cover-face {
+  transition: border-color 150ms ease;
   display: grid;
   height: 100%;
-  place-items: center;
+  position: relative;
   overflow: hidden;
-  padding: 16px;
   border: 1px solid var(--border);
   border-radius: 20px;
   background: #fff;
 }
 .community-cover-face img {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  aspect-ratio: 4 / 3;
+  height: 100%;
   object-fit: cover;
-  border-radius: 10px;
 }
+.community-cover-face .community-cover-drawing { object-fit: contain; }
 .community-card-title {
   display: block;
   margin-top: 10px;

@@ -37,14 +37,14 @@ postButton.addEventListener('click', async () => {
       postStatus.textContent = 'Sign in from Home to post a sketchbook.';
       return;
     }
-    if (!window.confirm('Post "' + snapshot.title + '" to Community? Anyone can view your display name, the title, ideas, notes, and saved search images. Personal uploads stay private.')) {
+    if (!window.confirm('Post "' + snapshot.title + '" to Community? Anyone can view your display name, the title, ideas, notes, saved search images, and any drawn cover. Personal uploads stay private.')) {
       postStatus.hidden = true;
       return;
     }
     const book = sketchbookStorage.read().find(entry => entry.id === id);
     if (!book) return;
     postStatus.textContent = 'Posting sketchbook…';
-    await store.publish(snapshot);
+    await store.publish(snapshot, book.coverDrawing);
     if (notebookWindow.open && sharedBookId === id) location.href = './community.html?posted=1';
   } catch (error) {
     console.error('Could not post sketchbook.', error);

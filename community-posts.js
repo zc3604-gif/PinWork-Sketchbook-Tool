@@ -8,6 +8,42 @@ export function communityImageUrl(value) {
   }
 }
 
+export function communityCoverUrl(value) {
+  if (typeof value === 'string' && value.length <= 2048 &&
+      /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(value)) return value;
+  return communityImageUrl(value);
+}
+
+function drawnCoverThumbnail(drawing) {
+  if (!drawing?.length) return '';
+  const canvas = document.createElement('canvas');
+  const context = canvas.getContext('2d');
+  if (!context) return '';
+  // The existing Firestore thumbnail field allows up to 2,048 characters.
+  for (const width of [160, 120, 90, 64, 48, 32]) {
+    canvas.width = width;
+    canvas.height = Math.round(width * 838 / 544);
+    context.scale(canvas.width / 544, canvas.height / 838);
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, 544, 838);
+    context.lineCap = 'round';
+    context.lineJoin = 'round';
+    for (const { points, width: strokeWidth } of drawing) {
+      context.lineWidth = strokeWidth;
+      context.beginPath();
+      context.moveTo(points[0], points[1]);
+      if (points.length === 2) context.lineTo(points[0] + 0.01, points[1]);
+      for (let index = 2; index < points.length; index += 2) {
+        context.lineTo(points[index], points[index + 1]);
+      }
+      context.stroke();
+    }
+    const thumbnail = canvas.toDataURL('image/jpeg', 0.55);
+    if (communityCoverUrl(thumbnail)) return thumbnail;
+  }
+  return '';
+}
+
 export async function loadCommunityStore() {
   const [{ auth, db }, firestore] = await Promise.all([
     import('./firebase.js'),
@@ -65,7 +101,7 @@ export async function loadCommunityStore() {
       if (selected) await firestore.setDoc(ref, { savedAt: firestore.serverTimestamp() });
       else await firestore.deleteDoc(ref);
     },
-    async publish(book) {
+    async publish(book, drawing) {
       const account = await requireUser();
       const post = firestore.doc(posts);
       const { name } = (await account.getIdTokenResult()).claims;
@@ -73,7 +109,8 @@ export async function loadCommunityStore() {
       const metadata = {
         ownerId: account.uid,
         title: book.title,
-        thumbnail: book.images.map(image => communityImageUrl(image.thumbnail)).find(Boolean) ?? '',
+        thumbnail: drawnCoverThumbnail(drawing) ||
+          (book.images.map(image => communityImageUrl(image.thumbnail)).find(Boolean) ?? ''),
         postedAt: firestore.serverTimestamp(),
       };
       const snapshot = { book: JSON.parse(JSON.stringify(book)) };

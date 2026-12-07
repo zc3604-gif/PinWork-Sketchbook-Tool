@@ -1,4 +1,4 @@
-import { communityImageUrl } from './community-posts.js';
+import { communityCoverUrl } from './community-posts.js';
 
 export function sketchbookCardLink(post) {
   const link = document.createElement('a');
@@ -8,10 +8,11 @@ export function sketchbookCardLink(post) {
   cover.className = 'community-cover';
   const face = document.createElement('span');
   face.className = 'community-cover-face';
-  const thumbnail = communityImageUrl(post.thumbnail);
+  const thumbnail = communityCoverUrl(post.thumbnail);
   if (thumbnail) {
     const img = document.createElement('img');
     img.src = thumbnail;
+    if (thumbnail.startsWith('data:')) img.className = 'community-cover-drawing';
     img.alt = '';
     img.loading = 'lazy';
     face.append(img);
