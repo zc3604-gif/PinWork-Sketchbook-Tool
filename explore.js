@@ -44,21 +44,124 @@ if (editorOnly) {
   }
 }
 
-function placeSavedImage(imageId, page, x, y, tileHeight) {
+function placeSavedImage(imageId, page, x, y, size, focusResize = false) {
   const pageIndex = [...sketchbook.querySelectorAll('.left-notes, .right-notes')].indexOf(page);
   if (pageIndex < 0) return;
   const bounds = page.getBoundingClientRect();
+  if (!bounds.width || !bounds.height || !size.width || !size.height) return;
+
+  const ratio = size.width / size.height;
+  const width = Math.min(size.width, bounds.width, bounds.height * ratio);
+  const height = width / ratio;
   const fraction = (offset, space) => space > 0 ? Math.max(0, Math.min(1, offset / space)) : 0;
   const images = sketchbookStorage.placeImage(currentBook.id, imageId, {
     page: pageIndex,
-    x: fraction(x - bounds.left, bounds.width - Math.min(160, bounds.width)),
-    y: fraction(y - bounds.top, bounds.height - tileHeight),
+    x: fraction(x - bounds.left, bounds.width - width),
+    y: fraction(y - bounds.top, bounds.height - height),
+    width: width / bounds.width,
+    ratio,
   });
   if (!images) return;
   currentBook.images = images;
   paginateSketchbook();
   showSpread(Math.floor(pageIndex / 2));
-  sketchbook.querySelector('[data-image-id="' + CSS.escape(imageId) + '"]')?.focus({ preventScroll: true });
+  const image = sketchbook.querySelector('[data-image-id="' + CSS.escape(imageId) + '"]');
+  const focusTarget = focusResize ? image?.parentElement.querySelector('.sketchbook-image-resize') : image;
+  focusTarget?.focus({ preventScroll: true });
+}
+
+function sizeImageTile(tile, width, height) {
+  tile.style.width = width + 'px';
+  tile.style.setProperty('--image-height', height + 'px');
+}
+
+function imagePreview(tile, bounds) {
+  const preview = tile.cloneNode(true);
+  preview.classList.remove('is-positioned');
+  preview.classList.add('sketchbook-image-drag-preview');
+  preview.inert = true;
+  sizeImageTile(preview, bounds.width, bounds.height);
+  preview.style.left = bounds.left + 'px';
+  preview.style.top = bounds.top + 'px';
+  document.body.append(preview);
+  return preview;
+}
+
+function imageResizeHandle(tile, image) {
+  const handle = document.createElement('button');
+  handle.type = 'button';
+  handle.className = 'sketchbook-image-resize';
+  handle.textContent = '↘';
+  const label = 'Resize ' + (image.title || 'saved image');
+  handle.setAttribute('aria-label', label);
+  handle.setAttribute('aria-keyshortcuts', 'ArrowUp ArrowRight ArrowDown ArrowLeft');
+  handle.title = label;
+  let resize;
+
+  function dimensions(page, bounds, width) {
+    const outer = page.getBoundingClientRect();
+    const ratio = bounds.width / bounds.height;
+    const max = Math.min(outer.right - bounds.left, (outer.bottom - bounds.top) * ratio);
+    if (max <= 0) return bounds;
+    const clamped = Math.max(Math.min(48, max), Math.min(max, width));
+    return { width: clamped, height: clamped / ratio };
+  }
+
+  function clearResize() {
+    if (!resize) return;
+    resize.preview.remove();
+    tile.classList.remove('is-resizing');
+    resize = undefined;
+  }
+
+  function resizeAt(event) {
+    const { bounds, page, startX, startY } = resize;
+    const dx = event.clientX - startX;
+    const dy = event.clientY - startY;
+    const scale = 1 + (dx * bounds.width + dy * bounds.height) / (bounds.width ** 2 + bounds.height ** 2);
+    return dimensions(page, bounds, bounds.width * scale);
+  }
+
+  handle.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0 || imageDrag) return;
+    event.preventDefault();
+    const bounds = tile.getBoundingClientRect();
+    resize = {
+      pointerId: event.pointerId, bookId: currentBook.id,
+      page: tile.closest('.left-notes, .right-notes'), bounds,
+      startX: event.clientX, startY: event.clientY,
+      preview: imagePreview(tile, bounds),
+    };
+    tile.classList.add('is-resizing');
+    handle.setPointerCapture(event.pointerId);
+  });
+  handle.addEventListener('pointermove', event => {
+    if (resize?.pointerId !== event.pointerId) return;
+    const size = resizeAt(event);
+    sizeImageTile(resize.preview, size.width, size.height);
+  });
+  handle.addEventListener('pointerup', event => {
+    if (resize?.pointerId !== event.pointerId) return;
+    const { page, bounds, bookId } = resize;
+    const size = resizeAt(event);
+    clearResize();
+    if (bookId === currentBook.id && Math.abs(size.width - bounds.width) >= 1) {
+      placeSavedImage(image.id, page, bounds.left, bounds.top, size, true);
+    }
+  });
+  handle.addEventListener('lostpointercapture', clearResize);
+  handle.addEventListener('keydown', event => {
+    if (!['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'].includes(event.key)) return;
+    event.preventDefault();
+    const page = tile.closest('.left-notes, .right-notes');
+    const bounds = tile.getBoundingClientRect();
+    const step = event.key === 'ArrowUp' || event.key === 'ArrowRight' ? 12 : -12;
+    const size = dimensions(page, bounds, bounds.width + step);
+    if (Math.abs(size.width - bounds.width) >= 1) {
+      placeSavedImage(image.id, page, bounds.left, bounds.top, size, true);
+    }
+  });
+  return handle;
 }
 
 let imageDrag;
@@ -100,12 +203,7 @@ window.addEventListener('pointermove', event => {
     if (Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < 6) return;
     // Keep pointer capture on the editor when the source page is hidden.
     sketchbook.setPointerCapture(event.pointerId);
-    drag.preview = drag.tile.cloneNode(true);
-    drag.preview.classList.remove('is-positioned');
-    drag.preview.classList.add('sketchbook-image-drag-preview');
-    drag.preview.inert = true;
-    drag.preview.style.width = drag.width + 'px';
-    document.body.append(drag.preview);
+    drag.preview = imagePreview(drag.tile, drag.tile.getBoundingClientRect());
     blockedImageClick = drag.link;
   }
   drag.clientX = event.clientX;
@@ -127,7 +225,7 @@ window.addEventListener('pointerup', event => {
       return event.clientX >= bounds.left && event.clientX <= bounds.right &&
         event.clientY >= bounds.top && event.clientY <= bounds.bottom;
     });
-  if (page) placeSavedImage(drag.imageId, page, event.clientX - drag.offsetX, event.clientY - drag.offsetY, drag.height);
+  if (page) placeSavedImage(drag.imageId, page, event.clientX - drag.offsetX, event.clientY - drag.offsetY, drag);
 });
 
 window.addEventListener('pointercancel', event => {
@@ -166,7 +264,7 @@ function enableImagePlacement(link, tile, image) {
     const [dx, dy] = directions[event.key];
     const bounds = tile.getBoundingClientRect();
     placeSavedImage(image.id, tile.closest('.left-notes, .right-notes'),
-      bounds.left + dx * 12, bounds.top + dy * 12, bounds.height);
+      bounds.left + dx * 12, bounds.top + dy * 12, bounds);
   });
 }
 
@@ -614,7 +712,7 @@ function paginateSketchbook(edited, newIdea) {
       paginateSketchbook();
       titleField.focus({ preventScroll: true });
     });
-    tile.append(link, remove);
+    tile.append(link, remove, imageResizeHandle(tile, image));
     return tile;
   }
 
@@ -676,14 +774,19 @@ function paginateSketchbook(edited, newIdea) {
   usablePageCount = Math.max(currentBook.minimumPages ?? minimumSketchbookPages, pageIndex + 1);
   for (const image of images) {
     if (!image.placement) continue;
-    const { page, x, y } = image.placement;
+    const { page, x, y, width, ratio } = image.placement;
     usablePageCount = Math.max(usablePageCount, page + 1);
     while (page >= pages.length) ensurePage(pages.length);
     const tile = createImageTile(image);
     tile.classList.add('is-positioned');
     tile.style.setProperty('--image-x', x * 100 + '%');
     tile.style.setProperty('--image-y', y * 100 + '%');
-    pages[page].parentElement.append(tile);
+    const pageElement = pages[page].parentElement;
+    if (Number.isFinite(width) && width > 0 && Number.isFinite(ratio) && ratio > 0) {
+      const fittedWidth = Math.min(pageElement.clientWidth * Math.min(width, 1), pageElement.clientHeight * ratio);
+      sizeImageTile(tile, fittedWidth, fittedWidth / ratio);
+    }
+    pageElement.append(tile);
   }
 
   if (lastImagePlacement) {
