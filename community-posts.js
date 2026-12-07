@@ -50,14 +50,13 @@ function drawnCoverThumbnail(drawing) {
   });
 }
 
-async function firstCoverThumbnail(images) {
-  const first = images[0];
-  if (first?.uploaded && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(first.thumbnail)) {
+async function imageCoverThumbnail(source, ratio) {
+  if (/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(source)) {
     const image = new Image();
-    image.src = first.thumbnail;
+    image.src = source;
     try {
       await image.decode();
-      const thumbnail = encodeCoverThumbnail(3 / 4, (context, width, height) => {
+      const thumbnail = encodeCoverThumbnail(ratio, (context, width, height) => {
         const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
         const imageWidth = image.naturalWidth * scale;
         const imageHeight = image.naturalHeight * scale;
@@ -67,6 +66,15 @@ async function firstCoverThumbnail(images) {
     } catch (error) {
       console.warn('Could not prepare the first image for the Community cover.', error);
     }
+  }
+  return '';
+}
+
+async function firstCoverThumbnail(images) {
+  const first = images[0];
+  if (first?.uploaded) {
+    const thumbnail = await imageCoverThumbnail(first.thumbnail, 3 / 4);
+    if (thumbnail) return thumbnail;
   }
   return images.map(image => communityImageUrl(image.thumbnail)).find(Boolean) ?? '';
 }
@@ -128,7 +136,7 @@ export async function loadCommunityStore() {
       if (selected) await firestore.setDoc(ref, { savedAt: firestore.serverTimestamp() });
       else await firestore.deleteDoc(ref);
     },
-    async publish(book, drawing) {
+    async publish(book, { coverImage, coverDrawing }) {
       const account = await requireUser();
       const post = firestore.doc(posts);
       const { name } = (await account.getIdTokenResult()).claims;
@@ -136,7 +144,8 @@ export async function loadCommunityStore() {
       const metadata = {
         ownerId: account.uid,
         title: book.title,
-        thumbnail: drawnCoverThumbnail(drawing) || await firstCoverThumbnail(book.images),
+        thumbnail: await imageCoverThumbnail(coverImage, 838 / 544) ||
+          drawnCoverThumbnail(coverDrawing) || await firstCoverThumbnail(book.images),
         postedAt: firestore.serverTimestamp(),
       };
       const snapshot = { book: JSON.parse(JSON.stringify(book)) };

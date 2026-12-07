@@ -32,128 +32,73 @@ function coverArtwork(drawing = []) {
   return svg;
 }
 
-export function setupCoverDrawing() {
-  const dialog = document.querySelector('.cover-drawing-dialog');
-  const board = dialog.querySelector('.cover-drawing-board');
-  const brush = dialog.querySelector('input[type="range"]');
-  const size = dialog.querySelector('output');
-  const status = dialog.querySelector('.cover-drawing-status');
-  const undo = dialog.querySelector('[data-undo-cover]');
-  const history = [];
-
-  function updateUndo() {
-    undo.disabled = history.length === 0;
-  }
-  let bookId;
-  let applyCover;
-  let drawing;
-  let activeStroke;
-
-  function updateBrushSize() {
-    size.value = brush.value + ' px';
-  }
-  brush.addEventListener('input', updateBrushSize);
-
-  function draw(drawing) {
-    const svg = coverArtwork(drawing);
-    svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', 'Cover drawing area');
-    board.replaceChildren(svg);
-
-    function point(event, bounds) {
-      return [
-        Math.round(Math.max(0, Math.min(boardWidth, (event.clientX - bounds.left) * boardWidth / bounds.width))),
-        Math.round(Math.max(0, Math.min(boardHeight, (event.clientY - bounds.top) * boardHeight / bounds.height))),
-      ];
+async function coverImageFromFile(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = boardWidth;
+    canvas.height = boardHeight;
+    const context = canvas.getContext('2d');
+    const scale = Math.max(boardWidth / image.naturalWidth, boardHeight / image.naturalHeight);
+    const width = image.naturalWidth * scale;
+    const height = image.naturalHeight * scale;
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, boardWidth, boardHeight);
+    context.drawImage(image, (boardWidth - width) / 2, (boardHeight - height) / 2, width, height);
+    for (const quality of [0.8, 0.65, 0.5, 0.35]) {
+      const cover = canvas.toDataURL('image/jpeg', quality);
+      if (cover.startsWith('data:image/jpeg;base64,') && cover.length <= 96_000) return cover;
     }
+    throw Error('Cover image is too large.');
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
 
-    svg.addEventListener('pointerdown', event => {
-      if (!event.isPrimary || event.button !== 0 || activeStroke) return;
-      const bounds = svg.getBoundingClientRect();
-      const stroke = {
-        width: Math.max(1, Math.round(Number(brush.value) * boardWidth / bounds.width)),
-        points: point(event, bounds),
-      };
-      history.push(null);
-      updateUndo();
-      drawing.push(stroke);
-      activeStroke = { pointerId: event.pointerId, stroke, path: createStroke(svg, stroke) };
-      svg.setPointerCapture(event.pointerId);
-    });
-    function extendStroke(event) {
-      if (activeStroke?.pointerId !== event.pointerId) return;
-      const { stroke, path } = activeStroke;
-      const next = point(event, svg.getBoundingClientRect());
-      if (next[0] === stroke.points.at(-2) && next[1] === stroke.points.at(-1)) return;
-      stroke.points.push(...next);
-      path.setAttribute('d', path.getAttribute('d').replace(/ l0\.01 0$/, '') + ' L' + next.join(' '));
+export function bindCoverUpload(card, book, status) {
+  const button = card.querySelector('.cover-upload');
+  const front = card.querySelector('.cover-front');
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'image/jpeg,image/png,image/webp,image/gif,image/avif';
+  input.hidden = true;
+  card.append(input);
+
+  function showCover(image, drawing = []) {
+    front.replaceChildren();
+    if (image) {
+      const preview = document.createElement('img');
+      preview.src = image;
+      preview.alt = '';
+      front.append(preview);
+    } else if (drawing.length) {
+      front.append(coverArtwork(drawing));
     }
-    svg.addEventListener('pointermove', extendStroke);
-    svg.addEventListener('pointerup', event => {
-      extendStroke(event);
-      if (activeStroke?.pointerId === event.pointerId) activeStroke = undefined;
-    });
-    svg.addEventListener('lostpointercapture', event => {
-      if (activeStroke?.pointerId === event.pointerId) activeStroke = undefined;
-    });
+    button.textContent = front.firstChild ? 'Change Cover' : '+ Add Cover';
   }
 
-  dialog.querySelector('[data-clear-cover]').addEventListener('click', () => {
-    if (!drawing.length) return;
-    history.push(drawing);
-    updateUndo();
-    drawing = [];
-    activeStroke = undefined;
-    status.hidden = true;
-    draw(drawing);
-  });
-  undo.addEventListener('click', () => {
-    if (!history.length) return;
-    const previous = history.pop();
-    if (previous) drawing = previous;
-    else drawing.pop();
-    activeStroke = undefined;
-    status.hidden = true;
-    updateUndo();
-    draw(drawing);
-  });
-  dialog.querySelector('[data-cancel-cover]').addEventListener('click', () => dialog.close());
-  dialog.querySelector('[data-save-cover]').addEventListener('click', () => {
-    if (!sketchbookStorage.saveCoverDrawing(bookId, drawing)) {
-      status.hidden = false;
-      status.textContent = 'Could not save this cover. Try a simpler drawing.';
-      return;
-    }
-    applyCover(drawing);
-    dialog.close();
-  });
-  dialog.addEventListener('close', () => {
-    activeStroke = undefined;
-    board.replaceChildren();
-  });
-
-  return (card, book) => {
-    const button = card.querySelector('.cover-drawing-open');
-    const front = card.querySelector('.cover-front');
-    function setCover(drawing) {
-      front.replaceChildren();
-      if (drawing.length) front.append(coverArtwork(drawing));
-      button.textContent = drawing.length ? 'Edit Cover' : '+ Add Cover';
-    }
-
-    setCover(book.coverDrawing ?? []);
-    button.addEventListener('click', () => {
-      const latest = sketchbookStorage.list().find(entry => entry.id === book.id);
-      if (!latest) return;
-      bookId = book.id;
-      applyCover = setCover;
-      drawing = structuredClone(latest.coverDrawing ?? []);
-      history.length = 0;
-      updateUndo();
-      activeStroke = undefined;
+  showCover(book.coverImage, book.coverDrawing);
+  button.addEventListener('click', () => input.click());
+  input.addEventListener('change', async () => {
+    const file = input.files[0];
+    input.value = '';
+    if (!file) return;
+    button.disabled = true;
+    try {
+      const image = await coverImageFromFile(file);
+      if (!sketchbookStorage.saveCoverImage(book.id, image)) throw Error('Sketchbook cover could not be saved.');
+      showCover(image);
+      status.textContent = '';
       status.hidden = true;
-      draw(drawing);
-      dialog.showModal();
-    });
-  };
+    } catch (error) {
+      console.error('Could not upload sketchbook cover.', error);
+      status.textContent = 'Could not save this cover. Try a smaller JPEG, PNG, or WebP image.';
+      status.hidden = false;
+    } finally {
+      button.disabled = false;
+    }
+  });
 }

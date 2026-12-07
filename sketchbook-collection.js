@@ -1,5 +1,5 @@
 import { loadCommunityStore } from './community-posts.js';
-import { setupCoverDrawing } from './cover-drawing.js';
+import { bindCoverUpload } from './cover-drawing.js';
 import { renderSnapshot } from './sketchbook-share.js';
 import { sketchbookStorage } from './sketchbook-storage.js';
 
@@ -9,9 +9,9 @@ const addCard = grid.querySelector('.add-book-card');
 const template = document.querySelector('#notebook-template');
 const search = document.querySelector('.collection-search');
 const status = document.querySelector('.collection-status');
+const coverStatus = document.querySelector('.cover-upload-status');
 const notebookWindow = document.querySelector('.notebook-window');
 const notebookEditor = notebookWindow.querySelector('.notebook-window-editor');
-const bindDrawingCover = setupCoverDrawing();
 
 const shareButton = document.querySelector('#share-sketchbook');
 const sharePanel = document.querySelector('.notebook-share-link');
@@ -47,7 +47,7 @@ postButton.addEventListener('click', async () => {
     const book = sketchbookStorage.read().find(entry => entry.id === id);
     if (!book) return;
     postStatus.textContent = 'Posting sketchbook…';
-    await store.publish(snapshot, book.coverDrawing);
+    await store.publish(snapshot, book);
     if (notebookWindow.open && sharedBookId === id) location.href = './community.html?posted=1';
   } catch (error) {
     console.error('Could not post sketchbook.', error);
@@ -205,7 +205,7 @@ function addBook(book, { alternatePencil = false } = {}) {
   const card = template.content.firstElementChild.cloneNode(true);
   const name = card.querySelector('.cover-name');
   const edit = card.querySelector('.cover-edit');
-  bindDrawingCover(card, book);
+  bindCoverUpload(card, book, coverStatus);
   name.value = title;
   const open = card.querySelector('.cover-action');
   open.setAttribute('aria-label', 'Open ' + title);
