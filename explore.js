@@ -618,11 +618,15 @@ function paginateSketchbook(edited, newIdea) {
     return tile;
   }
 
-  function placeImageRow(tiles) {
+  function createImageRow(tiles) {
     const row = document.createElement('li');
     row.className = 'sketchbook-image-row';
     row.append(...tiles);
+    return row;
+  }
 
+  function placeImageRow(tiles) {
+    const row = createImageRow(tiles);
     const page = pages[pageIndex];
     page.append(row);
     if (row.getBoundingClientRect().bottom > page.getBoundingClientRect().bottom) {
@@ -633,16 +637,20 @@ function paginateSketchbook(edited, newIdea) {
 
   const images = currentBook.images ?? [];
   const gridImages = images.filter(image => !image.placement);
+  const lastImagePlacement = images.at(-1)?.placement;
   let galleryPlaced = false;
+  uploadTile.hidden = false;
 
   function placeImageGallery() {
-    uploadTile.hidden = false;
-    const tiles = [...gridImages.map(createImageTile), uploadTile];
+    const tiles = gridImages.map(createImageTile);
+    if (!lastImagePlacement) tiles.push(uploadTile);
     for (let index = 0; index < tiles.length; index += 2) {
       placeImageRow(tiles.slice(index, index + 2));
     }
     galleryPlaced = true;
   }
+
+  if (!images.length) placeImageGallery();
 
   let demoIdea;
   for (const idea of selectedIdeas.values()) {
@@ -676,6 +684,27 @@ function paginateSketchbook(edited, newIdea) {
     tile.style.setProperty('--image-x', x * 100 + '%');
     tile.style.setProperty('--image-y', y * 100 + '%');
     pages[page].parentElement.append(tile);
+  }
+
+  if (lastImagePlacement) {
+    const row = createImageRow([uploadTile]);
+    // Start on the page containing the last saved image, even if it left the grid.
+    let uploadPage = lastImagePlacement.page;
+    while (true) {
+      ensurePage(uploadPage);
+      const page = pages[uploadPage];
+      row.style.marginTop = '';
+      const wasEmpty = !page.children.length;
+      page.append(row);
+      const positioned = [...page.parentElement.querySelectorAll('.is-positioned')];
+      const bottom = Math.max(0, ...positioned.map(tile => tile.getBoundingClientRect().bottom));
+      const gap = bottom - row.getBoundingClientRect().top;
+      if (gap > 0) row.style.marginTop = gap + 'px';
+      if (row.getBoundingClientRect().bottom <= page.getBoundingClientRect().bottom ||
+          (wasEmpty && !positioned.length)) break;
+      uploadPage++;
+    }
+    usablePageCount = Math.max(usablePageCount, uploadPage + 1);
   }
 
   while (pages.length < usablePageCount) ensurePage(pages.length);
