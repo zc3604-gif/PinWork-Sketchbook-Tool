@@ -524,6 +524,39 @@ function createIdeaTitle(idea) {
   return title;
 }
 
+sketchbook.addEventListener('dblclick', event => {
+  const target = event.target;
+  if (!target.matches('.left-notes, .right-notes, .sketchbook-ideas')) return;
+
+  const page = target.closest('.left-notes, .right-notes');
+  const pages = [...sketchbook.querySelectorAll('.left-notes, .right-notes')];
+  const startPage = pages.indexOf(page);
+  if (startPage < 0 || startPage >= usablePageCount || page.inert) return;
+
+  // Keep new page ideas ahead of ideas already laid out on later pages.
+  const followingIdea = pages.slice(startPage + 1)
+    .flatMap(later => [...later.querySelectorAll('.sketchbook-idea-title')])
+    .map(title => ideaTitles.get(title))
+    .find(idea => idea && !idea.isDemo);
+  const previous = [...selectedIdeas];
+  const insertAt = followingIdea ? previous.findIndex(([, idea]) => idea === followingIdea) : -1;
+  const key = 'custom:' + crypto.randomUUID();
+  const idea = { key, title: 'Untitled idea', text: '', startPage };
+  const entries = [...previous];
+  entries.splice(insertAt < 0 ? entries.length : insertAt, 0, [key, idea]);
+  selectedIdeas.clear();
+  for (const [id, entry] of entries) selectedIdeas.set(id, entry);
+  if (!saveCurrentBook()) {
+    selectedIdeas.clear();
+    for (const [id, entry] of previous) selectedIdeas.set(id, entry);
+    currentBook.ideas = [...selectedIdeas.values()];
+    return;
+  }
+
+  event.preventDefault();
+  paginateSketchbook({ idea, selectTitle: true });
+});
+
 sketchbook.addEventListener('click', event => {
   const button = event.target.closest('.sketchbook-delete-page');
   if (!button || usablePageCount <= 1) return;
