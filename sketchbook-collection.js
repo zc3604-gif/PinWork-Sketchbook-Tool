@@ -1,3 +1,5 @@
+import { loadCommunityStore } from './community-posts.js';
+import { geometricCover } from './sketchbook-cover.js';
 import { renderSnapshot } from './sketchbook-share.js';
 import { sketchbookStorage } from './sketchbook-storage.js';
 
@@ -14,7 +16,42 @@ const shareButton = document.querySelector('#share-sketchbook');
 const sharePanel = document.querySelector('.notebook-share-link');
 const shareField = sharePanel.querySelector('input');
 const shareStatus = sharePanel.querySelector('.notebook-share-status');
+const postButton = document.querySelector('#post-sketchbook');
+const postStatus = document.querySelector('.notebook-post-status');
 let sharedBookId;
+
+postButton.addEventListener('click', async () => {
+  const id = sharedBookId;
+  const snapshot = notebookSnapshot();
+  if (!snapshot) return;
+
+  postButton.disabled = true;
+  postStatus.hidden = false;
+  postStatus.textContent = '';
+  try {
+    const store = await loadCommunityStore();
+    const user = await store.user();
+    if (!notebookWindow.open || sharedBookId !== id) return;
+    if (!user) {
+      postStatus.textContent = 'Sign in from Home to post a sketchbook.';
+      return;
+    }
+    if (!window.confirm('Post "' + snapshot.title + '" to Community? Anyone can view the title, ideas, notes, and saved search images. Personal uploads stay private.')) {
+      postStatus.hidden = true;
+      return;
+    }
+    const book = sketchbookStorage.read().find(entry => entry.id === id);
+    if (!book) return;
+    postStatus.textContent = 'Posting sketchbook…';
+    await store.publish(snapshot, book.coverSeed);
+    if (notebookWindow.open && sharedBookId === id) location.href = './community.html?posted=1';
+  } catch (error) {
+    console.error('Could not post sketchbook.', error);
+    if (sharedBookId === id) postStatus.textContent = 'Could not post this sketchbook. Try again later.';
+  } finally {
+    postButton.disabled = false;
+  }
+});
 
 function notebookSnapshot(includeUploads = false) {
   const book = sketchbookStorage.read().find(entry => entry.id === sharedBookId);
@@ -133,6 +170,7 @@ function showNotebook(book, onClose) {
   url.searchParams.set('book', saved.id);
   sketchbookStorage.remember(saved.id);
   sharedBookId = saved.id;
+  postStatus.hidden = true;
   sharePanel.hidden = true;
   shareField.value = '';
   shareStatus.textContent = '';
@@ -156,59 +194,6 @@ function filterBooks() {
     if (!book.hidden) matches++;
   }
   status.hidden = matches > 0;
-}
-
-function geometricCover(seed) {
-  const svgNamespace = 'http://www.w3.org/2000/svg';
-  function element(tag, attributes) {
-    const node = document.createElementNS(svgNamespace, tag);
-    for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
-    return node;
-  }
-
-  // A saved seed reproduces the same shapes on every device.
-  let state = seed;
-  function random(min, max) {
-    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
-    return min + (state / 2 ** 32) * (max - min);
-  }
-
-  const svg = element('svg', {
-    viewBox: '0 0 272 419',
-    'aria-hidden': 'true',
-    fill: 'none',
-    stroke: '#000',
-    'stroke-linejoin': 'round',
-  });
-  const count = Math.floor(random(6, 11));
-
-  for (let i = 0; i < count; i++) {
-    const x = random(35, 237);
-    const y = random(35, 384);
-    const radius = random(14, 67);
-    const distortion = random(0.55, 1.45);
-    const transform = 'translate(' + x + ' ' + y + ') rotate(' + random(-180, 180) +
-      ') skewX(' + random(-25, 25) + ')';
-    const attributes = { transform, 'stroke-width': random(1, 3.2) };
-    const shape = Math.floor(random(0, 3));
-    if (shape === 0) {
-      svg.append(element('ellipse', { ...attributes, rx: radius, ry: radius * distortion }));
-    } else if (shape === 1) {
-      svg.append(element('rect', {
-        ...attributes, x: -radius, y: -radius * distortion, width: 2 * radius,
-        height: 2 * radius * distortion, rx: random(0, 12),
-      }));
-    } else {
-      const sides = Math.floor(random(3, 8));
-      const points = Array.from({ length: sides }, (_, index) => {
-        const angle = index * 2 * Math.PI / sides;
-        const length = radius * random(0.65, 1.25);
-        return [Math.cos(angle) * length, Math.sin(angle) * length * distortion].join(',');
-      });
-      svg.append(element('polygon', { ...attributes, points: points.join(' ') }));
-    }
-  }
-  return svg;
 }
 
 function addBook(book, { alternatePencil = false } = {}) {

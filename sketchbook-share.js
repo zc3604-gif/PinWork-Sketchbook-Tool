@@ -1,3 +1,5 @@
+import { loadCommunityStore } from './community-posts.js';
+
 function safeWebUrl(value) {
   try {
     const url = new URL(value);
@@ -69,9 +71,35 @@ async function loadSnapshot() {
   document.querySelector('.shared-images').replaceChildren();
   status.textContent = 'Loading sketchbook…';
   try {
-    const id = new URLSearchParams(location.search).get('id');
+    const params = new URLSearchParams(location.search);
+    const id = params.get('id');
+    const postId = params.get('community');
     let book;
-    if (id !== null) {
+    if (postId !== null) {
+      if (!/^[A-Za-z0-9]{20}$/.test(postId)) throw Error('Invalid post ID');
+      const back = document.querySelector('#shared-back');
+      back.href = './community.html';
+      back.textContent = '← Community';
+      const store = await loadCommunityStore();
+      const post = await store.get(postId);
+      book = post?.book;
+      if (post && (await store.user())?.uid === post.ownerId) {
+        const remove = document.querySelector('#remove-community-post');
+        remove.hidden = false;
+        remove.onclick = async () => {
+          if (!window.confirm('Remove this sketchbook from Community?')) return;
+          remove.disabled = true;
+          try {
+            await store.remove(postId);
+            location.href = './community.html';
+          } catch (error) {
+            console.error('Could not remove community post.', error);
+            status.textContent = 'Could not remove this post. Try again later.';
+            remove.disabled = false;
+          }
+        };
+      }
+    } else if (id !== null) {
       if (!/^[A-Za-z0-9]{20}$/.test(id)) throw Error('Invalid sketchbook ID');
       const [{ db }, { doc, getDoc }] = await Promise.all([
         import('./firebase.js'),

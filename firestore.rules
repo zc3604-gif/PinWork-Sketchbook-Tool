@@ -2,6 +2,37 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+    match /communityPosts/{postId} {
+      allow get: if true;
+      allow list: if request.query.limit <= 40;
+      allow create: if request.auth != null &&
+        postId.matches('^[A-Za-z0-9]{20}$') &&
+        request.resource.data.keys().hasOnly(['ownerId', 'title', 'coverSeed', 'thumbnail', 'postedAt']) &&
+        request.resource.data.ownerId == request.auth.uid &&
+        request.resource.data.title is string &&
+        (request.resource.data.coverSeed == null || request.resource.data.coverSeed is int) &&
+        request.resource.data.thumbnail is string && request.resource.data.thumbnail.size() <= 2048 &&
+        request.resource.data.postedAt == request.time &&
+        existsAfter(/databases/$(database)/documents/communityPosts/$(postId)/content/snapshot);
+      allow delete: if request.auth != null && resource.data.ownerId == request.auth.uid &&
+        !existsAfter(/databases/$(database)/documents/communityPosts/$(postId)/content/snapshot);
+
+      match /content/{contentId} {
+        allow get: if contentId == 'snapshot' &&
+          exists(/databases/$(database)/documents/communityPosts/$(postId));
+        allow create: if contentId == 'snapshot' && request.auth != null &&
+          getAfter(/databases/$(database)/documents/communityPosts/$(postId)).data.ownerId == request.auth.uid &&
+          request.resource.data.keys().hasOnly(['book']) &&
+          request.resource.data.book is map &&
+          request.resource.data.book.keys().hasOnly(['title', 'ideas', 'images']) &&
+          request.resource.data.book.title == getAfter(/databases/$(database)/documents/communityPosts/$(postId)).data.title &&
+          request.resource.data.book.ideas is list && request.resource.data.book.images is list;
+        allow delete: if contentId == 'snapshot' && request.auth != null &&
+          get(/databases/$(database)/documents/communityPosts/$(postId)).data.ownerId == request.auth.uid &&
+          !existsAfter(/databases/$(database)/documents/communityPosts/$(postId));
+      }
+    }
+
     match /sharedSketchbooks/{shareId} {
       allow get: if true;
       allow create: if request.auth != null &&

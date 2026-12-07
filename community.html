@@ -5,7 +5,36 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Community — PinWork</title>
   <link rel="icon" type="image/png" href="./assets/favicon.png">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./community.css">
+  <script type="module" src="./community.js"></script>
 </head>
 <body>
+  <header class="header">
+    <div class="brand">
+      <a class="mark" href="./index.html" aria-label="PinWork home">
+        <img src="./assets/BlackDisc.svg" alt="">
+        <img src="./assets/PinterestP.svg" alt="">
+      </a>
+      <span class="brand-title">Community</span>
+    </div>
+    <nav class="community-nav" aria-label="Main navigation">
+      <a class="pill" href="./index.html">Home</a>
+      <a class="pill" href="./sketchbook-collection.html">Sketchbook Collection</a>
+    </nav>
+  </header>
+  <main class="community">
+    <p class="community-status" role="status" hidden></p>
+    <section class="community-section" aria-labelledby="daily-picks-title">
+      <h1 id="daily-picks-title">Daily Top Picks</h1>
+      <p id="daily-picks-message" class="community-message">Loading picks…</p>
+      <div class="community-grid" id="daily-picks"></div>
+    </section>
+    <section class="community-section" aria-labelledby="featured-title">
+      <h2 id="featured-title">Featured</h2>
+      <p id="featured-message" class="community-message">Loading sketchbooks…</p>
+      <div class="community-grid" id="featured"></div>
+    </section>
+  </main>
 </body>
 </html>

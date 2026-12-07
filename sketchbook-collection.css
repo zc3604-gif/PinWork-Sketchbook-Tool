@@ -192,6 +192,7 @@
   line-height: 1;
 }
 
+.notebook-post-status,
 .notebook-share-link {
   width: min(540px, calc(100% - 12px));
   margin: 12px auto 0;
