@@ -73,11 +73,11 @@
           <button type="button" class="sketchbook-add-page" aria-label="Add page" title="Add page">+</button>
         </div>
       </nav>
+      <p class="sketchbook-upload-status" role="status" hidden></p>
       <div class="sketchbook-upload" hidden>
         <label for="sketchbook-upload-input" title="Upload images"><span aria-hidden="true">+</span></label>
         <input id="sketchbook-upload-input" type="file" aria-label="Upload images"
           accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple>
-        <p class="sketchbook-upload-status" role="status" hidden></p>
       </div>
       <div class="sketchbook-pages">
         <span class="page-outline page-outline-left" aria-hidden="true"></span>
@@ -85,10 +85,12 @@
         <span class="page-outline page-outline-right" aria-hidden="true"></span>
         <img class="page-divider" src="./assets/explore/CenterDivider.svg" alt="">
         <div class="left-notes">
+          <button type="button" class="sketchbook-upload-page" aria-label="Upload images to left page">+ Image</button>
           <button type="button" class="sketchbook-delete-page" aria-label="Delete page">×</button>
           <ul class="sketchbook-ideas" aria-label="Left page ideas" aria-live="polite"></ul>
         </div>
         <div class="right-notes">
+          <button type="button" class="sketchbook-upload-page" aria-label="Upload images to right page">+ Image</button>
           <button type="button" class="sketchbook-delete-page" aria-label="Delete page">×</button>
           <ul class="sketchbook-ideas" aria-label="Right page ideas" aria-live="polite"></ul>
         </div>

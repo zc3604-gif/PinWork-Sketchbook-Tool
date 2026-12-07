@@ -310,11 +310,31 @@ async function imageThumbnail(file) {
   }
 }
 
+let uploadPageOverride;
+let uploadDestination;
+const uploadPageSelector = '.left-notes, .right-notes';
+
+sketchbook.addEventListener('click', event => {
+  const button = event.target.closest('.sketchbook-upload-page');
+  if (!button || uploadInput.disabled) return;
+  uploadPageOverride = button.closest(uploadPageSelector);
+  uploadInput.click();
+  uploadPageOverride = undefined;
+});
+
+uploadInput.addEventListener('click', () => {
+  const page = uploadPageOverride ?? uploadTile.closest(uploadPageSelector);
+  const index = [...sketchbook.querySelectorAll(uploadPageSelector)].indexOf(page);
+  uploadDestination = index >= 0 ? { book: currentBook, page: index } : undefined;
+});
+
 uploadInput.addEventListener('change', async () => {
+  const destination = uploadDestination;
+  uploadDestination = undefined;
   const files = [...uploadInput.files];
   uploadInput.value = '';
-  if (!files.length) return;
-  const book = currentBook;
+  if (!files.length || destination?.book !== currentBook) return;
+  const { book, page } = destination;
   uploadInput.disabled = true;
   uploadStatus.hidden = false;
   uploadStatus.textContent = 'Preparing images…';
@@ -327,6 +347,7 @@ uploadInput.addEventListener('change', async () => {
           title: file.name,
           thumbnail: await imageThumbnail(file),
           uploaded: true,
+          uploadPage: page,
         });
       } catch (error) {
         console.error('Could not prepare upload.', error);
@@ -345,12 +366,6 @@ uploadInput.addEventListener('change', async () => {
     }
     book.images = images;
     paginateSketchbook();
-    const firstAdded = images[images.length - added];
-    const tile = sketchbook.querySelector('[data-image-id="' + CSS.escape(firstAdded.id) + '"]');
-    if (tile) {
-      const spread = tile.closest('.sketchbook-pages');
-      showSpread([...sketchbook.querySelectorAll('.sketchbook-pages')].indexOf(spread));
-    }
     uploadStatus.textContent = added === files.length ? '' : 'Added ' + added + ' of ' + files.length + ' images.';
     uploadStatus.hidden = added === files.length;
   } finally {
@@ -561,10 +576,14 @@ sketchbook.addEventListener('click', event => {
   const imageIds = new Set([...page.querySelectorAll('[data-image-id]')].map(tile => tile.dataset.imageId));
   const latest = sketchbookStorage.read().find(book => book.id === currentBook.id) ?? currentBook;
   const images = latest.images ?? [];
-  const keptImages = images.filter(image => !imageIds.has(image.id)).map(image =>
-    image.placement?.page > index
-      ? { ...image, placement: { ...image.placement, page: image.placement.page - 1 } }
-      : image);
+  const keptImages = images.filter(image => !imageIds.has(image.id)).map(image => {
+    const updated = { ...image };
+    if (image.placement?.page > index) {
+      updated.placement = { ...image.placement, page: image.placement.page - 1 };
+    }
+    if (image.uploadPage > index) updated.uploadPage--;
+    return updated;
+  });
 
   const keptIdeas = [];
   for (const [key, idea] of selectedIdeas) {
@@ -621,7 +640,24 @@ function paginateSketchbook(edited, newIdea) {
     ideas.push(idea);
     pageIdeas.set(idea.pinnedPage, ideas);
   }
-  const lastPinnedPage = Math.max(0, ...pageIdeas.keys());
+  const images = currentBook.images ?? [];
+  const pageUploads = new Map();
+  const gridImages = [];
+  const lastImage = images.at(-1);
+  const lastImagePlacement = lastImage?.placement;
+  let galleryTileInUploads = false;
+  for (const image of images) {
+    if (image.placement) continue;
+    if (!Number.isSafeInteger(image.uploadPage) || image.uploadPage < 0) {
+      gridImages.push(image);
+      continue;
+    }
+    const uploads = pageUploads.get(image.uploadPage) ?? [];
+    uploads.push(image);
+    pageUploads.set(image.uploadPage, uploads);
+    if (image === lastImage) galleryTileInUploads = true;
+  }
+  const lastPinnedPage = Math.max(0, ...pageIdeas.keys(), ...pageUploads.keys());
 
   function ensurePage(index) {
     if (index < pages.length) return;
@@ -634,16 +670,23 @@ function paginateSketchbook(edited, newIdea) {
     }
   }
 
-  function placePageIdeas() {
-    const ideas = pageIdeas.get(pageIndex);
-    if (!ideas) return;
-    pageIdeas.delete(pageIndex);
-    for (const idea of ideas) placeIdea(idea);
+  function placePageContents() {
+    const index = pageIndex;
+    const uploads = pageUploads.get(index);
+    const ideas = pageIdeas.get(index);
+    pageUploads.delete(index);
+    pageIdeas.delete(index);
+    if (uploads) {
+      const tiles = uploads.map(createImageTile);
+      if (uploads.at(-1) === lastImage) tiles.push(uploadTile);
+      for (let i = 0; i < tiles.length; i += 2) placeImageRow(tiles.slice(i, i + 2));
+    }
+    for (const idea of ideas ?? []) placeIdea(idea);
   }
 
   function nextPage() {
     ensurePage(++pageIndex);
-    placePageIdeas();
+    placePageContents();
   }
 
   function placeFlowItem(item) {
@@ -773,15 +816,12 @@ function paginateSketchbook(edited, newIdea) {
     placeFlowItem(createImageRow(tiles));
   }
 
-  const images = currentBook.images ?? [];
-  const gridImages = images.filter(image => !image.placement);
-  const lastImagePlacement = images.at(-1)?.placement;
   let galleryPlaced = false;
   uploadTile.hidden = false;
 
   function placeImageGallery() {
     const tiles = gridImages.map(createImageTile);
-    if (!lastImagePlacement) tiles.push(uploadTile);
+    if (!lastImagePlacement && !galleryTileInUploads) tiles.push(uploadTile);
     for (let index = 0; index < tiles.length; index += 2) {
       placeImageRow(tiles.slice(index, index + 2));
     }
@@ -789,7 +829,7 @@ function paginateSketchbook(edited, newIdea) {
   }
 
   if (!images.length) placeImageGallery();
-  placePageIdeas();
+  placePageContents();
 
   let demoIdea;
   for (const idea of selectedIdeas.values()) {
