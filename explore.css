@@ -57,7 +57,6 @@
   font: 500 14px/20px 'Kaisei HarunoUmi', Georgia, serif;
 }
 .topic { display: grid; place-items: center; border: 1px solid var(--border); text-align: center; padding: 4px; }
-.topic:disabled { visibility: hidden; }
 .topic[aria-pressed="true"] { text-decoration: line-through; }
 .sketchbook { margin-top: 60px; }
 .sketchbook-heading {
