@@ -1,5 +1,5 @@
-import { loadCommunityStore } from './community-posts.js';
-import { sketchbookCardLink } from './community-card.js';
+import { loadCommunityStore } from './community-posts.js?v=cover-quality-2';
+import { sketchbookCardLink } from './community-card.js?v=cover-quality-2';
 
 const status = document.querySelector('.community-status');
 const savedToggle = document.querySelector('#community-saved-toggle');

@@ -1,6 +1,6 @@
-import { loadCommunityStore } from './community-posts.js';
+import { loadCommunityStore } from './community-posts.js?v=cover-quality-2';
 import { bindCoverUpload } from './cover-drawing.js';
-import { renderSnapshot } from './sketchbook-share.js';
+import { renderSnapshot } from './sketchbook-share.js?v=cover-quality-2';
 import { sketchbookStorage } from './sketchbook-storage.js';
 
 const isEmbedded = document.documentElement.classList.contains('collection-embedded');

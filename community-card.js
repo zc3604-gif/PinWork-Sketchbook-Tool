@@ -1,4 +1,4 @@
-import { communityCoverUrl, snapshotCoverMarker } from './community-posts.js';
+import { communityCoverUrl, snapshotCoverMarker } from './community-posts.js?v=cover-quality-2';
 
 export function sketchbookCardLink(post, store) {
   const link = document.createElement('a');
