@@ -44,18 +44,87 @@ if (editorOnly) {
   }
 }
 
-let draggedImageId;
-
-function moveSavedImage(imageId, targetId) {
-  const images = sketchbookStorage.moveImage(currentBook.id, imageId, targetId);
+function placeSavedImage(imageId, page, x, y, tileHeight) {
+  const pageIndex = [...sketchbook.querySelectorAll('.left-notes, .right-notes')].indexOf(page);
+  if (pageIndex < 0) return;
+  const bounds = page.getBoundingClientRect();
+  const fraction = (offset, space) => space > 0 ? Math.max(0, Math.min(1, offset / space)) : 0;
+  const images = sketchbookStorage.placeImage(currentBook.id, imageId, {
+    page: pageIndex,
+    x: fraction(x - bounds.left, bounds.width - Math.min(160, bounds.width)),
+    y: fraction(y - bounds.top, bounds.height - tileHeight),
+  });
   if (!images) return;
   currentBook.images = images;
   paginateSketchbook();
-  const moved = sketchbook.querySelector('[data-image-id="' + CSS.escape(imageId) + '"]');
-  if (!moved) return;
-  const spread = moved.closest('.sketchbook-pages');
-  showSpread([...sketchbook.querySelectorAll('.sketchbook-pages')].indexOf(spread));
-  moved.focus({ preventScroll: true });
+  showSpread(Math.floor(pageIndex / 2));
+  sketchbook.querySelector('[data-image-id="' + CSS.escape(imageId) + '"]')?.focus({ preventScroll: true });
+}
+
+function enableImagePlacement(link, tile, image) {
+  let drag;
+  let suppressClick = false;
+  link.draggable = false;
+  link.dataset.imageId = image.id;
+  link.setAttribute('aria-keyshortcuts', 'Alt+ArrowLeft Alt+ArrowRight Alt+ArrowUp Alt+ArrowDown');
+
+  link.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    suppressClick = false;
+    const bounds = tile.getBoundingClientRect();
+    drag = {
+      id: event.pointerId, startX: event.clientX, startY: event.clientY,
+      offsetX: event.clientX - bounds.left, offsetY: event.clientY - bounds.top,
+      width: bounds.width, height: bounds.height,
+    };
+    link.setPointerCapture(event.pointerId);
+  });
+  link.addEventListener('pointermove', event => {
+    if (drag?.id !== event.pointerId) return;
+    if (!drag.preview) {
+      if (Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < 6) return;
+      drag.preview = tile.cloneNode(true);
+      drag.preview.classList.remove('is-positioned');
+      drag.preview.classList.add('sketchbook-image-drag-preview');
+      drag.preview.inert = true;
+      drag.preview.style.width = drag.width + 'px';
+      document.body.append(drag.preview);
+      suppressClick = true;
+    }
+    drag.preview.style.left = event.clientX - drag.offsetX + 'px';
+    drag.preview.style.top = event.clientY - drag.offsetY + 'px';
+  });
+  link.addEventListener('lostpointercapture', () => {
+    drag?.preview?.remove();
+    drag = undefined;
+  });
+  link.addEventListener('pointerup', event => {
+    if (drag?.id !== event.pointerId || !drag.preview) return;
+    const { offsetX, offsetY, height } = drag;
+    const page = [...sketchbook.querySelectorAll('.sketchbook-pages:not([hidden]) :is(.left-notes, .right-notes)')]
+      .find(element => {
+        const bounds = element.getBoundingClientRect();
+        return event.clientX >= bounds.left && event.clientX <= bounds.right &&
+          event.clientY >= bounds.top && event.clientY <= bounds.bottom;
+      });
+    drag.preview.remove();
+    drag = undefined;
+    if (page) placeSavedImage(image.id, page, event.clientX - offsetX, event.clientY - offsetY, height);
+  });
+  link.addEventListener('click', event => {
+    if (!suppressClick) return;
+    suppressClick = false;
+    event.preventDefault();
+  });
+  link.addEventListener('keydown', event => {
+    const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    if (!event.altKey || !Object.hasOwn(directions, event.key)) return;
+    event.preventDefault();
+    const [dx, dy] = directions[event.key];
+    const bounds = tile.getBoundingClientRect();
+    placeSavedImage(image.id, tile.closest('.left-notes, .right-notes'),
+      bounds.left + dx * 12, bounds.top + dy * 12, bounds.height);
+  });
 }
 
 function saveCurrentBook() {
@@ -222,6 +291,7 @@ function paginateSketchbook(edited, newIdea) {
   sketchbook.querySelectorAll('.sketchbook-pages + .sketchbook-pages').forEach(spread => spread.remove());
   const pages = [...firstSpread.querySelectorAll('.sketchbook-ideas')];
   pages.forEach((page, index) => {
+    page.parentElement.querySelectorAll('.is-positioned').forEach(tile => tile.remove());
     page.replaceChildren();
     page.setAttribute('aria-label', 'Sketchbook page ' + (index + 1));
   });
@@ -313,80 +383,46 @@ function paginateSketchbook(edited, newIdea) {
       nextPage();
     }
   }
+  function createImageTile(image) {
+    const link = document.createElement('a');
+    link.href = image.source;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    const thumbnail = document.createElement('img');
+    thumbnail.src = image.thumbnail;
+    thumbnail.alt = image.title;
+    thumbnail.loading = 'lazy';
+    const caption = document.createElement('span');
+    caption.textContent = image.title;
+    link.append(thumbnail, caption);
+    const tile = document.createElement('div');
+    tile.className = 'sketchbook-saved-image';
+    thumbnail.draggable = false;
+    enableImagePlacement(link, tile, image);
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'sketchbook-image-delete';
+    remove.textContent = '×';
+    remove.setAttribute('aria-label', 'Remove image ' + image.title);
+    remove.addEventListener('click', () => {
+      const saved = sketchbookStorage.removeImage(currentBook.id, image.id);
+      if (!saved) return;
+      currentBook.images = saved.images;
+      for (const idea of saved.ideas) {
+        const currentIdea = selectedIdeas.get(idea.key ?? idea.title.toLowerCase());
+        if (currentIdea) currentIdea.afterImageCount = idea.afterImageCount;
+      }
+      paginateSketchbook();
+      titleField.focus({ preventScroll: true });
+    });
+    tile.append(link, remove);
+    return tile;
+  }
+
   function placeImageRow(images) {
     const row = document.createElement('li');
     row.className = 'sketchbook-image-row';
-
-    for (const image of images) {
-      const link = document.createElement('a');
-      link.href = image.source;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      const thumbnail = document.createElement('img');
-      thumbnail.src = image.thumbnail;
-      thumbnail.alt = image.title;
-      thumbnail.loading = 'lazy';
-      const caption = document.createElement('span');
-      caption.textContent = image.title;
-      link.append(thumbnail, caption);
-      const tile = document.createElement('div');
-      tile.className = 'sketchbook-saved-image';
-      link.draggable = true;
-      thumbnail.draggable = false;
-      link.dataset.imageId = image.id;
-      link.setAttribute('aria-keyshortcuts', 'Alt+ArrowLeft Alt+ArrowRight');
-      link.addEventListener('dragstart', event => {
-        draggedImageId = image.id;
-        event.dataTransfer.effectAllowed = 'move';
-        event.dataTransfer.setData('text/plain', image.id);
-      });
-      link.addEventListener('dragend', () => {
-        draggedImageId = undefined;
-        sketchbook.querySelector('.image-drop-target')?.classList.remove('image-drop-target');
-      });
-      tile.addEventListener('dragover', event => {
-        if (!draggedImageId || draggedImageId === image.id) return;
-        event.preventDefault();
-        event.dataTransfer.dropEffect = 'move';
-        tile.classList.add('image-drop-target');
-      });
-      tile.addEventListener('dragleave', event => {
-        if (!tile.contains(event.relatedTarget)) tile.classList.remove('image-drop-target');
-      });
-      tile.addEventListener('drop', event => {
-        if (!draggedImageId || draggedImageId === image.id) return;
-        event.preventDefault();
-        const sourceId = draggedImageId;
-        draggedImageId = undefined;
-        tile.classList.remove('image-drop-target');
-        moveSavedImage(sourceId, image.id);
-      });
-      link.addEventListener('keydown', event => {
-        if (!event.altKey || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
-        event.preventDefault();
-        const index = currentBook.images.findIndex(entry => entry.id === image.id);
-        const neighbor = currentBook.images[index + (event.key === 'ArrowLeft' ? -1 : 1)];
-        if (neighbor) moveSavedImage(image.id, neighbor.id);
-      });
-      const remove = document.createElement('button');
-      remove.type = 'button';
-      remove.className = 'sketchbook-image-delete';
-      remove.textContent = '×';
-      remove.setAttribute('aria-label', 'Remove image ' + image.title);
-      remove.addEventListener('click', () => {
-        const saved = sketchbookStorage.removeImage(currentBook.id, image.id);
-        if (!saved) return;
-        currentBook.images = saved.images;
-        for (const idea of saved.ideas) {
-          const currentIdea = selectedIdeas.get(idea.key ?? idea.title.toLowerCase());
-          if (currentIdea) currentIdea.afterImageCount = idea.afterImageCount;
-        }
-        paginateSketchbook();
-        titleField.focus({ preventScroll: true });
-      });
-      tile.append(link, remove);
-      row.append(tile);
-    }
+    row.append(...images.map(createImageTile));
 
     const page = pages[pageIndex];
     page.append(row);
@@ -397,11 +433,12 @@ function paginateSketchbook(edited, newIdea) {
   }
 
   const images = currentBook.images ?? [];
+  const gridImages = images.filter(image => !image.placement);
   let galleryPlaced = false;
 
   function placeImageGallery() {
-    for (let index = 0; index < images.length; index += 2) {
-      placeImageRow(images.slice(index, index + 2));
+    for (let index = 0; index < gridImages.length; index += 2) {
+      placeImageRow(gridImages.slice(index, index + 2));
     }
     galleryPlaced = true;
   }
@@ -417,6 +454,17 @@ function paginateSketchbook(edited, newIdea) {
   }
   if (!galleryPlaced) placeImageGallery();
   if (demoIdea) placeIdea(demoIdea);
+
+  for (const image of images) {
+    if (!image.placement) continue;
+    const { page, x, y } = image.placement;
+    while (page >= pages.length) nextPage();
+    const tile = createImageTile(image);
+    tile.classList.add('is-positioned');
+    tile.style.setProperty('--image-x', x * 100 + '%');
+    tile.style.setProperty('--image-y', y * 100 + '%');
+    pages[page].parentElement.append(tile);
+  }
 
   if (caretField) destination = spreads.indexOf(caretField.closest('.sketchbook-pages'));
   showSpread(destination ?? activeSpread);
