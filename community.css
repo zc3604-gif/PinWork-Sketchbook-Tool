@@ -64,7 +64,7 @@
 
 .community-author { display: block; margin-top: 4px; text-align: center; color: #5c5c5c; font-size: 12px; overflow-wrap: anywhere; }
 .community-card-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.community-card-actions .pill {
+.community-card-actions .pill[aria-pressed] {
   display: grid;
   width: 36px;
   height: 36px;

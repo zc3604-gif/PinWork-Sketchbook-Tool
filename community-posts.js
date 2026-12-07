@@ -15,7 +15,6 @@ export async function loadCommunityStore() {
   ]);
   const posts = firestore.collection(db, 'communityPosts');
   const snapshotRef = post => firestore.doc(post, 'content', 'snapshot');
-  const likes = uid => firestore.collection(db, 'communityReactions', uid, 'likes');
   const saves = uid => firestore.collection(db, 'users', uid, 'communitySaves');
 
   async function user() {
@@ -36,18 +35,25 @@ export async function loadCommunityStore() {
       return result.docs.map(doc => ({ ...doc.data(), id: doc.id }));
     },
     user,
-    async activity(uid) {
-      const [liked, saved] = await Promise.all([
-        firestore.getDocs(likes(uid)).catch(error => {
-          if (error.code !== 'permission-denied') console.error('Could not load likes.', error);
-          return null;
-        }),
-        firestore.getDocs(saves(uid)),
-      ]);
-      return {
-        liked: liked ? new Set(liked.docs.map(doc => doc.id)) : null,
-        saved: new Set(saved.docs.map(doc => doc.id)),
-      };
+    async listMine() {
+      const account = await requireUser();
+      const ownPosts = firestore.where('ownerId', '==', account.uid);
+      const results = [];
+      const pageSize = 40;
+      let after;
+      while (true) {
+        const constraints = [ownPosts, firestore.limit(pageSize)];
+        if (after) constraints.push(firestore.startAfter(after));
+        const page = await firestore.getDocs(firestore.query(posts, ...constraints));
+        results.push(...page.docs.map(doc => ({ ...doc.data(), id: doc.id })));
+        if (page.docs.length < pageSize) break;
+        after = page.docs.at(-1);
+      }
+      return results.sort((a, b) => (b.postedAt?.toMillis?.() ?? 0) - (a.postedAt?.toMillis?.() ?? 0));
+    },
+    async savedIds(uid) {
+      const saved = await firestore.getDocs(saves(uid));
+      return new Set(saved.docs.map(doc => doc.id));
     },
     async savedPosts(ids) {
       const snapshots = await Promise.all([...ids].map(id => firestore.getDoc(firestore.doc(posts, id))));
@@ -58,21 +64,6 @@ export async function loadCommunityStore() {
       const ref = firestore.doc(saves(account.uid), id);
       if (selected) await firestore.setDoc(ref, { savedAt: firestore.serverTimestamp() });
       else await firestore.deleteDoc(ref);
-    },
-    async toggleLike(id) {
-      const account = await requireUser();
-      const post = firestore.doc(posts, id);
-      const reaction = firestore.doc(likes(account.uid), id);
-      return firestore.runTransaction(db, async transaction => {
-        const [summary, like] = await Promise.all([transaction.get(post), transaction.get(reaction)]);
-        if (!summary.exists()) throw Error('This post is no longer available.');
-        const selected = !like.exists();
-        const likeCount = Math.max(0, (summary.data().likeCount ?? 0) + (selected ? 1 : -1));
-        if (selected) transaction.set(reaction, { postId: id });
-        else transaction.delete(reaction);
-        transaction.update(post, { likeCount });
-        return { selected, likeCount };
-      });
     },
     async publish(book, coverSeed) {
       const account = await requireUser();
@@ -94,9 +85,9 @@ export async function loadCommunityStore() {
         return batch.commit();
       }
       try {
-        await commit({ ...metadata, authorName, likeCount: 0 });
+        await commit({ ...metadata, authorName });
       } catch (error) {
-        // Preserve compatibility until the live project accepts author and like fields.
+        // Preserve compatibility with projects that do not accept the author field.
         if (error.code !== 'permission-denied') throw error;
         await commit(metadata);
       }
