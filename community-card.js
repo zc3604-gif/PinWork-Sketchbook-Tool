@@ -1,6 +1,6 @@
-import { communityCoverUrl } from './community-posts.js';
+import { communityCoverUrl, snapshotCoverMarker } from './community-posts.js';
 
-export function sketchbookCardLink(post) {
+export function sketchbookCardLink(post, store) {
   const link = document.createElement('a');
   link.className = 'community-card';
   link.href = './sketchbook-share.html?community=' + encodeURIComponent(post.id);
@@ -8,8 +8,8 @@ export function sketchbookCardLink(post) {
   cover.className = 'community-cover';
   const face = document.createElement('span');
   face.className = 'community-cover-face';
-  const thumbnail = communityCoverUrl(post.thumbnail);
-  if (thumbnail) {
+  function showThumbnail(thumbnail) {
+    if (!thumbnail) return;
     const img = document.createElement('img');
     img.src = thumbnail;
     if (thumbnail.startsWith('data:')) {
@@ -20,6 +20,13 @@ export function sketchbookCardLink(post) {
     img.alt = '';
     img.loading = 'lazy';
     face.append(img);
+  }
+  if (post.thumbnail === snapshotCoverMarker) {
+    store.coverThumbnail(post.id).then(showThumbnail).catch(error => {
+      console.error('Could not load Community cover.', error);
+    });
+  } else {
+    showThumbnail(communityCoverUrl(post.thumbnail));
   }
   cover.append(face);
   const title = document.createElement('span');

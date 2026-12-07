@@ -50,33 +50,11 @@ function drawnCoverThumbnail(drawing) {
   });
 }
 
-async function imageCoverThumbnail(source, ratio) {
-  if (/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(source)) {
-    const image = new Image();
-    image.src = source;
-    try {
-      await image.decode();
-      const thumbnail = encodeCoverThumbnail(ratio, (context, width, height) => {
-        const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
-        const imageWidth = image.naturalWidth * scale;
-        const imageHeight = image.naturalHeight * scale;
-        context.drawImage(image, (width - imageWidth) / 2, (height - imageHeight) / 2, imageWidth, imageHeight);
-      });
-      if (thumbnail) return thumbnail;
-    } catch (error) {
-      console.warn('Could not prepare the first image for the Community cover.', error);
-    }
-  }
-  return '';
-}
+export const snapshotCoverMarker = 'snapshot-cover';
 
-async function firstCoverThumbnail(images) {
-  const first = images[0];
-  if (first?.uploaded) {
-    const thumbnail = await imageCoverThumbnail(first.thumbnail, 3 / 4);
-    if (thumbnail) return thumbnail;
-  }
-  return images.map(image => communityImageUrl(image.thumbnail)).find(Boolean) ?? '';
+function uploadedCoverUrl(value) {
+  return typeof value === 'string' && value.length <= 96_000 &&
+    /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(value) ? value : '';
 }
 
 export async function loadCommunityStore() {
@@ -141,14 +119,23 @@ export async function loadCommunityStore() {
       const post = firestore.doc(posts);
       const { name } = (await account.getIdTokenResult()).claims;
       const authorName = typeof name === 'string' && name.length <= 120 ? name : '';
+      const savedCover = uploadedCoverUrl(coverImage);
+      const uploadedImageCover = book.images[0]?.uploaded && uploadedCoverUrl(book.images[0].thumbnail);
+      const drawing = savedCover ? '' : drawnCoverThumbnail(coverDrawing);
+      const thumbnail = savedCover ? snapshotCoverMarker : drawing ||
+        (uploadedImageCover ? snapshotCoverMarker :
+          (book.images.map(image => communityImageUrl(image.thumbnail)).find(Boolean) ?? ''));
       const metadata = {
         ownerId: account.uid,
         title: book.title,
-        thumbnail: await imageCoverThumbnail(coverImage, 3 / 4) ||
-          drawnCoverThumbnail(coverDrawing) || await firstCoverThumbnail(book.images),
+        thumbnail,
         postedAt: firestore.serverTimestamp(),
       };
-      const snapshot = { book: JSON.parse(JSON.stringify(book)) };
+      // Keep full-quality cover data in the snapshot so feed metadata stays small.
+      const images = savedCover
+        ? [{ isCover: true, thumbnail: savedCover }, ...book.images]
+        : book.images;
+      const snapshot = { book: JSON.parse(JSON.stringify({ ...book, images })) };
       function commit(fields) {
         const batch = firestore.writeBatch(db);
         batch.set(post, fields);
@@ -163,6 +150,11 @@ export async function loadCommunityStore() {
         await commit(metadata);
       }
       return post.id;
+    },
+    async coverThumbnail(id) {
+      const snapshot = await firestore.getDoc(snapshotRef(firestore.doc(posts, id)));
+      const first = snapshot.data()?.book?.images?.[0];
+      return first?.isCover || first?.uploaded ? uploadedCoverUrl(first.thumbnail) : '';
     },
     async get(id) {
       const post = firestore.doc(posts, id);

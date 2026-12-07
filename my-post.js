@@ -34,7 +34,7 @@ function postCard(post, store) {
     }
   });
   actions.append(remove);
-  card.append(sketchbookCardLink(post), actions);
+  card.append(sketchbookCardLink(post, store), actions);
   return card;
 }
 

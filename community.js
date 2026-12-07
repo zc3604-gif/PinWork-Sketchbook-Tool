@@ -16,7 +16,7 @@ function showStatus(message) {
 }
 
 function sketchbookCard(post) {
-  const link = sketchbookCardLink(post);
+  const link = sketchbookCardLink(post, store);
   const card = document.createElement('article');
   const actions = document.createElement('div');
   actions.className = 'community-card-actions';

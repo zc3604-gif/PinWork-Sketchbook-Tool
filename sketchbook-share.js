@@ -29,6 +29,7 @@ export function renderSnapshot(book, doc = document, includeUploads = doc !== do
   }
   const images = doc.querySelector('.shared-images');
   for (const image of book.images) {
+    if (image?.isCover === true) continue;
     const uploaded = includeUploads && image?.uploaded === true;
     const thumbnail = uploaded && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(image.thumbnail)
       ? image.thumbnail
