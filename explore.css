@@ -350,7 +350,7 @@
   height: 110px;
   border-radius: 10px;
   background: var(--surface);
-  object-fit: contain;
+  object-fit: cover;
 }
 @media (max-width: 700px) {
   .sketchbook-saved-image img { height: 86px; }
