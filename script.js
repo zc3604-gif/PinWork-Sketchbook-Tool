@@ -1,7 +1,6 @@
 const account = document.querySelector('.account');
 const accountToggle = account.querySelector('.account-toggle');
 const accountPanel = document.querySelector('#account-panel');
-const pinDialog = document.querySelector('.pin-dialog');
 
 function setAccountOpen(open) {
   accountPanel.hidden = !open;
@@ -19,10 +18,8 @@ document.addEventListener('keydown', event => {
   }
 });
 
-document.querySelector('#go-home').addEventListener('click', () => {
-  setAccountOpen(false);
-  window.scrollTo(0, 0);
-});
+const pinDialog = document.querySelector('.pin-dialog');
+
 document.querySelectorAll('[data-open-pin]').forEach(button => {
   button.addEventListener('click', () => pinDialog.showModal());
 });

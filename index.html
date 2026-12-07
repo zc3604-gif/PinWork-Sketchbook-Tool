@@ -25,9 +25,7 @@
           <img src="./assets/AccountMenu.svg" alt="">
         </button>
         <div class="account-panel" id="account-panel" hidden>
-          <button type="button" id="go-home">Home</button>
-          <a href="./sketchbook-collection.html">Sketchbook Collection</a>
-          <a href="./pinimage.html">Pinimage</a>
+          <a href="./index.html" aria-current="page">Home</a>
           <button type="button" data-google-logout hidden>Log out</button>
         </div>
       </div>
@@ -36,7 +34,12 @@
 
   <main class="home">
     <h1 class="wordmark">PinWork</h1>
-    <form class="hero-start" action="./explore.html"><button class="pill start" type="submit">Start SketchBook</button></form>
+    <nav class="home-navigation" aria-label="Main navigation">
+      <a class="pill" href="./sketchbook-collection.html">Sketchbook Collection</a>
+      <a class="pill start" href="./explore.html">Start SketchBook</a>
+      <a class="pill" href="./pinimage.html">Pinimage</a>
+      <a class="pill" href="./community.html">Community</a>
+    </nav>
     <section class="featured" id="stacks" aria-label="Featured stack">
       <button class="stack" id="featured-pin" type="button" data-open-pin aria-label="Open featured pin">
         <span class="outline outline-back" aria-hidden="true"></span>
