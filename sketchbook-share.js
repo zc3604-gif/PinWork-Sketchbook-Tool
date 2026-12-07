@@ -6,45 +6,45 @@ function safeWebUrl(value) {
   return '';
 }
 
-function renderSnapshot(book) {
+export function renderSnapshot(book, doc = document) {
   if (!book || typeof book.title !== 'string' || !Array.isArray(book.ideas) || !Array.isArray(book.images)) {
     throw Error('Invalid sketchbook snapshot');
   }
-  document.querySelector('h1').textContent = book.title;
-  const ideas = document.querySelector('.shared-ideas');
+  doc.querySelector('h1').textContent = book.title;
+  const ideas = doc.querySelector('.shared-ideas');
   for (const idea of book.ideas) {
     if (!idea || typeof idea.title !== 'string') continue;
-    const item = document.createElement('li');
-    const title = document.createElement('strong');
+    const item = doc.createElement('li');
+    const title = doc.createElement('strong');
     title.textContent = idea.title;
     item.append(title);
     if (typeof idea.text === 'string' && idea.text) {
-      const note = document.createElement('p');
+      const note = doc.createElement('p');
       note.textContent = idea.text;
       item.append(note);
     }
     ideas.append(item);
   }
-  const images = document.querySelector('.shared-images');
+  const images = doc.querySelector('.shared-images');
   for (const image of book.images) {
     const thumbnail = safeWebUrl(image?.thumbnail);
     const source = safeWebUrl(image?.source);
     if (!thumbnail || !source) continue;
-    const item = document.createElement('li');
-    const link = document.createElement('a');
+    const item = doc.createElement('li');
+    const link = doc.createElement('a');
     link.href = source;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
-    const img = document.createElement('img');
+    const img = doc.createElement('img');
     img.src = thumbnail;
     img.alt = image.title || 'Saved image';
-    img.loading = 'lazy';
+    img.loading = doc === document ? 'lazy' : 'eager';
     link.append(img);
-    const credit = document.createElement('p');
+    const credit = doc.createElement('p');
     credit.textContent = img.alt + ' · ' + (image.credit || 'Unknown creator');
     if (image.license) {
       const url = safeWebUrl(image.licenseUrl);
-      const license = document.createElement(url ? 'a' : 'span');
+      const license = doc.createElement(url ? 'a' : 'span');
       if (url) license.href = url;
       license.textContent = image.license;
       credit.append(' · ', license);
@@ -54,19 +54,42 @@ function renderSnapshot(book) {
   }
 }
 
-function loadSnapshot() {
+let loadVersion = 0;
+
+async function loadSnapshot() {
+  const version = ++loadVersion;
   const status = document.querySelector('.shared-status');
   document.querySelector('h1').textContent = 'Shared Sketchbook';
   document.querySelector('.shared-ideas').replaceChildren();
   document.querySelector('.shared-images').replaceChildren();
+  status.textContent = 'Loading sketchbook…';
   try {
-    const data = new URLSearchParams(location.hash.slice(1)).get('book');
-    renderSnapshot(JSON.parse(data));
+    const id = new URLSearchParams(location.search).get('id');
+    let book;
+    if (id !== null) {
+      if (!/^[A-Za-z0-9]{20}$/.test(id)) throw Error('Invalid sketchbook ID');
+      const [{ db }, { doc, getDoc }] = await Promise.all([
+        import('./firebase.js'),
+        import('https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js'),
+      ]);
+      const snapshot = await getDoc(doc(db, 'sharedSketchbooks', id));
+      book = snapshot.data()?.book;
+    } else {
+      const data = new URLSearchParams(location.hash.slice(1)).get('book');
+      book = JSON.parse(data);
+    }
+    if (version !== loadVersion) return;
+    renderSnapshot(book);
     status.textContent = 'Read-only snapshot';
-  } catch {
-    status.textContent = 'This sketchbook link is missing or incomplete.';
+  } catch (error) {
+    if (version !== loadVersion) return;
+    status.textContent = ['unavailable', 'permission-denied'].includes(error.code)
+      ? 'This sketchbook could not be loaded. Try again later.'
+      : 'This sketchbook link is missing or incomplete.';
   }
 }
 
-window.addEventListener('hashchange', loadSnapshot);
-loadSnapshot();
+if (document.querySelector('.shared-status')) {
+  window.addEventListener('hashchange', loadSnapshot);
+  loadSnapshot();
+}

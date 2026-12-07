@@ -1,3 +1,4 @@
+import { renderSnapshot } from './sketchbook-share.js';
 import { sketchbookStorage } from './sketchbook-storage.js';
 
 const isEmbedded = document.documentElement.classList.contains('collection-embedded');
@@ -15,16 +16,59 @@ const shareField = sharePanel.querySelector('input');
 const shareStatus = sharePanel.querySelector('.notebook-share-status');
 let sharedBookId;
 
-shareButton.addEventListener('click', async () => {
+function notebookSnapshot() {
   const book = sketchbookStorage.read().find(entry => entry.id === sharedBookId);
-  if (!book) return;
-
-  const snapshot = {
+  if (!book) return null;
+  return {
     title: book.title,
     ideas: book.ideas.map(({ title, text }) => ({ title, text })),
     images: (book.images ?? []).map(({ title, thumbnail, source, credit, license, licenseUrl }) =>
       ({ title, thumbnail, source, credit, license, licenseUrl })),
   };
+}
+
+document.querySelector('#export-sketchbook').addEventListener('click', () => {
+  const snapshot = notebookSnapshot();
+  if (!snapshot) return;
+  const preview = window.open('', '_blank');
+  if (!preview) {
+    window.alert('Allow pop-ups for PinWork, then try Export again.');
+    return;
+  }
+  const doc = preview.document;
+  doc.title = snapshot.title;
+  doc.documentElement.lang = 'en';
+  const referrer = doc.createElement('meta');
+  referrer.name = 'referrer';
+  referrer.content = 'no-referrer';
+  const styles = doc.createElement('style');
+  styles.textContent = `
+    body { max-width: 840px; margin: 32px auto; padding: 0 24px; font: 16px/1.5 system-ui, sans-serif; overflow-wrap: anywhere; }
+    p { white-space: pre-wrap; }
+    a { color: inherit; }
+    .shared-images { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; list-style: none; padding: 0; }
+    .shared-images li { break-inside: avoid; }
+    .shared-images img { display: block; width: 100%; height: 200px; object-fit: contain; }
+    @media print { button { display: none; } body { margin: 0; padding: 0; } }
+  `;
+  doc.head.append(referrer, styles);
+  doc.body.innerHTML = `
+    <button type="button">Print / Save as PDF</button>
+    <main>
+      <h1></h1>
+      <ul class="shared-ideas" aria-label="Saved ideas"></ul>
+      <ul class="shared-images" aria-label="Saved images"></ul>
+    </main>
+  `;
+  renderSnapshot(snapshot, doc);
+  doc.querySelector('button').addEventListener('click', () => preview.print());
+  preview.opener = null;
+});
+
+shareButton.addEventListener('click', async () => {
+  const snapshot = notebookSnapshot();
+  if (!snapshot) return;
+  const bookId = sharedBookId;
   const url = new URL('./sketchbook-share.html', location.href);
   sharePanel.hidden = false;
   shareField.hidden = true;
@@ -46,13 +90,16 @@ shareButton.addEventListener('click', async () => {
       url.hash = new URLSearchParams({ book: JSON.stringify(snapshot) }).toString();
     }
   } catch (error) {
-    console.error('Could not create sketchbook link.', error);
-    if (sharedBookId === book.id) shareStatus.textContent = 'Could not create a share link. Try again.';
-    return;
+    if (error.code !== 'permission-denied') {
+      console.error('Could not create sketchbook link.', error);
+      if (sharedBookId === bookId) shareStatus.textContent = 'Could not create a share link. Try again.';
+      return;
+    }
+    url.hash = new URLSearchParams({ book: JSON.stringify(snapshot) }).toString();
   } finally {
     shareButton.disabled = false;
   }
-  if (!notebookWindow.open || sharedBookId !== book.id) return;
+  if (!notebookWindow.open || sharedBookId !== bookId) return;
   shareField.hidden = url.href.length > 16000;
   if (shareField.hidden) {
     shareStatus.textContent = 'This sketchbook is too large for a share link.';
