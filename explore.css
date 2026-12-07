@@ -289,6 +289,22 @@
 .sketchbook-saved-image :is(a, .uploaded-thumbnail) { display: block; color: inherit; cursor: grab; touch-action: none; }
 .sketchbook-saved-image :is(a, .uploaded-thumbnail):active { cursor: grabbing; }
 .left-notes, .right-notes { position: relative; }
+.sketchbook-delete-page {
+  position: absolute;
+  top: 4px;
+  right: 24px;
+  z-index: 2;
+  padding: 4px 8px;
+  border-radius: 12px;
+  background: #fff;
+  color: #5c5c5c;
+  font-size: 11px;
+}
+.sketchbook-delete-page:hover { background: var(--surface); }
+.sketchbook-delete-page:disabled { visibility: hidden; }
+@media (max-width: 700px) {
+  .sketchbook-delete-page { top: -23px; right: 0; }
+}
 .sketchbook-saved-image.is-positioned, .sketchbook-image-drag-preview {
   font: 500 14px/22px 'Kaisei HarunoUmi', Georgia, serif;
 }

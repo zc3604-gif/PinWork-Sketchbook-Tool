@@ -153,14 +153,12 @@ export const sketchbookStorage = (() => {
     }
   }
 
-  function save(book) {
+  function save(book, { pageCountChanged = false, imagesChanged = false } = {}) {
     if (isDeleted(book.id)) return false;
     const existing = read().find(entry => entry.id === book.id);
-    const saved = { ...book, images: existing?.images ?? book.images ?? [] };
+    const saved = { ...book, images: (imagesChanged ? book.images : existing?.images ?? book.images) ?? [] };
     if (existing?.coverSeed !== undefined) saved.coverSeed = existing.coverSeed;
-    if (existing?.minimumPages !== undefined) {
-      saved.minimumPages = Math.max(existing.minimumPages, saved.minimumPages ?? 0);
-    }
+    if (!pageCountChanged && existing?.minimumPages !== undefined) saved.minimumPages = existing.minimumPages;
     return write(saved);
   }
 
