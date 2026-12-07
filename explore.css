@@ -291,19 +291,23 @@
 .left-notes, .right-notes { position: relative; }
 .sketchbook-delete-page {
   position: absolute;
-  top: 4px;
-  right: 24px;
+  top: 3px;
   z-index: 2;
-  padding: 4px 8px;
+  width: 36px;
+  height: 28px;
   border-radius: 12px;
   background: #fff;
   color: #5c5c5c;
-  font-size: 11px;
+  font-size: 18px;
+  opacity: 0;
 }
-.sketchbook-delete-page:hover { background: var(--surface); }
+.left-notes > .sketchbook-delete-page { left: 8px; }
+.right-notes > .sketchbook-delete-page { right: 8px; }
+.sketchbook-delete-page:hover,
+.sketchbook-delete-page:focus-visible { opacity: 1; }
 .sketchbook-delete-page:disabled { visibility: hidden; }
 @media (max-width: 700px) {
-  .sketchbook-delete-page { top: -23px; right: 0; }
+  .sketchbook-delete-page { top: -25px; }
 }
 .sketchbook-saved-image.is-positioned, .sketchbook-image-drag-preview {
   font: 500 14px/22px 'Kaisei HarunoUmi', Georgia, serif;
