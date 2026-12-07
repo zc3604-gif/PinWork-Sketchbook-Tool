@@ -6,6 +6,7 @@ const imageResults = document.querySelector('.pinimage-results');
 const imageGrid = imageResults.querySelector('.pinimage-results-grid');
 const imageStatus = imageResults.querySelector('.pinimage-status');
 let currentSearch;
+let resultProvider = 'Openverse';
 const sketchbookToggle = document.querySelector('.pinimage-sketchbook-toggle');
 const sketchbookPanel = document.querySelector('#pinimage-sketchbook-panel');
 const activeBookSelect = document.querySelector('#pinimage-active-book');
@@ -95,7 +96,7 @@ function webUrl(value) {
 function updateResultCount() {
   const count = imageGrid.childElementCount;
   imageStatus.textContent = count
-    ? count + (count === 1 ? ' Openverse result' : ' Openverse results')
+    ? count + ' ' + resultProvider + (count === 1 ? ' result' : ' results')
     : 'No images found. Try a different search.';
 }
 
@@ -146,6 +147,53 @@ function renderImage(result) {
   imageGrid.append(item);
 }
 
+function commonsText(value) {
+  const template = document.createElement('template');
+  template.innerHTML = value ?? '';
+  return template.content.textContent.trim();
+}
+
+async function searchWikimediaCommons(query, signal) {
+  const endpoint = new URL('https://commons.wikimedia.org/w/api.php');
+  endpoint.search = new URLSearchParams({
+    action: 'query',
+    format: 'json',
+    formatversion: '2',
+    origin: '*',
+    generator: 'search',
+    gsrnamespace: '6',
+    gsrsearch: query + ' filetype:bitmap',
+    gsrlimit: '20',
+    prop: 'imageinfo',
+    iiprop: 'url|extmetadata|mime',
+    iiurlwidth: '500',
+    iiextmetadatafilter: 'Artist|LicenseShortName|LicenseUrl',
+  });
+  const response = await fetch(endpoint, {
+    signal: AbortSignal.any([signal, AbortSignal.timeout(10_000)]),
+  });
+  if (!response.ok) throw Error('Wikimedia Commons HTTP ' + response.status);
+  const data = await response.json();
+  if (data.error) throw Error('Wikimedia Commons ' + data.error.code);
+  if (signal.aborted) return;
+
+  const pages = data.query?.pages ?? [];
+  for (const page of pages.sort((a, b) => a.index - b.index)) {
+    const image = page.imageinfo?.[0];
+    if (!image?.mime?.startsWith('image/')) continue;
+    const metadata = image.extmetadata;
+    renderImage({
+      id: 'commons:' + page.pageid,
+      title: page.title.replace(/^File:/, ''),
+      thumbnail: image.thumburl ?? image.url,
+      foreign_landing_url: image.descriptionurl,
+      creator: commonsText(metadata?.Artist?.value),
+      license: commonsText(metadata?.LicenseShortName?.value),
+      license_url: metadata?.LicenseUrl?.value,
+    });
+  }
+}
+
 imageSearch.addEventListener('submit', async event => {
   event.preventDefault();
   const query = imageQuery.value.trim();
@@ -156,6 +204,7 @@ imageSearch.addEventListener('submit', async event => {
   setSketchbookOpen(false);
   imageResults.hidden = false;
   imageGrid.replaceChildren();
+  resultProvider = 'Openverse';
   imageStatus.textContent = 'Searching Openverse…';
 
   const endpoint = new URL('https://api.openverse.org/v1/images/');
@@ -177,7 +226,17 @@ imageSearch.addEventListener('submit', async event => {
     updateResultCount();
   } catch {
     if (request.signal.aborted) return;
-    if (imageGrid.childElementCount) updateResultCount();
-    else imageStatus.textContent = 'Openverse is unavailable. Try again.';
+    if (imageGrid.childElementCount) {
+      updateResultCount();
+      return;
+    }
+    resultProvider = 'Wikimedia Commons';
+    imageStatus.textContent = 'Openverse is unavailable. Searching Wikimedia Commons…';
+    try {
+      await searchWikimediaCommons(query, request.signal);
+      if (!request.signal.aborted) updateResultCount();
+    } catch {
+      if (!request.signal.aborted) imageStatus.textContent = 'Image search is unavailable. Try again.';
+    }
   }
 });
