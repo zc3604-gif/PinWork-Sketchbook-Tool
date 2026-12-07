@@ -12,7 +12,11 @@ export function sketchbookCardLink(post) {
   if (thumbnail) {
     const img = document.createElement('img');
     img.src = thumbnail;
-    if (thumbnail.startsWith('data:')) img.className = 'community-cover-drawing';
+    if (thumbnail.startsWith('data:')) {
+      img.addEventListener('load', () => {
+        img.classList.toggle('community-cover-drawing', img.naturalHeight > img.naturalWidth);
+      });
+    }
     img.alt = '';
     img.loading = 'lazy';
     face.append(img);

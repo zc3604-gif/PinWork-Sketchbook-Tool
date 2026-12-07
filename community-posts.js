@@ -14,16 +14,25 @@ export function communityCoverUrl(value) {
   return communityImageUrl(value);
 }
 
-function drawnCoverThumbnail(drawing) {
-  if (!drawing?.length) return '';
+function encodeCoverThumbnail(ratio, paint) {
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('2d');
   if (!context) return '';
   // The existing Firestore thumbnail field allows up to 2,048 characters.
   for (const width of [160, 120, 90, 64, 48, 32]) {
     canvas.width = width;
-    canvas.height = Math.round(width * 838 / 544);
-    context.scale(canvas.width / 544, canvas.height / 838);
+    canvas.height = Math.round(width * ratio);
+    paint(context, canvas.width, canvas.height);
+    const thumbnail = canvas.toDataURL('image/jpeg', 0.55);
+    if (communityCoverUrl(thumbnail)) return thumbnail;
+  }
+  return '';
+}
+
+function drawnCoverThumbnail(drawing) {
+  if (!drawing?.length) return '';
+  return encodeCoverThumbnail(838 / 544, (context, width, height) => {
+    context.scale(width / 544, height / 838);
     context.fillStyle = '#fff';
     context.fillRect(0, 0, 544, 838);
     context.lineCap = 'round';
@@ -38,10 +47,28 @@ function drawnCoverThumbnail(drawing) {
       }
       context.stroke();
     }
-    const thumbnail = canvas.toDataURL('image/jpeg', 0.55);
-    if (communityCoverUrl(thumbnail)) return thumbnail;
+  });
+}
+
+async function firstCoverThumbnail(images) {
+  const first = images[0];
+  if (first?.uploaded && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(first.thumbnail)) {
+    const image = new Image();
+    image.src = first.thumbnail;
+    try {
+      await image.decode();
+      const thumbnail = encodeCoverThumbnail(3 / 4, (context, width, height) => {
+        const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
+        const imageWidth = image.naturalWidth * scale;
+        const imageHeight = image.naturalHeight * scale;
+        context.drawImage(image, (width - imageWidth) / 2, (height - imageHeight) / 2, imageWidth, imageHeight);
+      });
+      if (thumbnail) return thumbnail;
+    } catch (error) {
+      console.warn('Could not prepare the first image for the Community cover.', error);
+    }
   }
-  return '';
+  return images.map(image => communityImageUrl(image.thumbnail)).find(Boolean) ?? '';
 }
 
 export async function loadCommunityStore() {
@@ -109,8 +136,7 @@ export async function loadCommunityStore() {
       const metadata = {
         ownerId: account.uid,
         title: book.title,
-        thumbnail: drawnCoverThumbnail(drawing) ||
-          (book.images.map(image => communityImageUrl(image.thumbnail)).find(Boolean) ?? ''),
+        thumbnail: drawnCoverThumbnail(drawing) || await firstCoverThumbnail(book.images),
         postedAt: firestore.serverTimestamp(),
       };
       const snapshot = { book: JSON.parse(JSON.stringify(book)) };

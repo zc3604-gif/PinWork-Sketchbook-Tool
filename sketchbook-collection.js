@@ -23,7 +23,10 @@ let sharedBookId;
 
 postButton.addEventListener('click', async () => {
   const id = sharedBookId;
-  const snapshot = notebookSnapshot();
+  const snapshot = notebookSnapshot(true);
+  for (const image of snapshot?.images ?? []) {
+    if (image.uploaded) image.title = 'Uploaded image';
+  }
   if (!snapshot) return;
 
   postButton.disabled = true;
@@ -37,7 +40,7 @@ postButton.addEventListener('click', async () => {
       postStatus.textContent = 'Sign in from Home to post a sketchbook.';
       return;
     }
-    if (!window.confirm('Post "' + snapshot.title + '" to Community? Anyone can view your display name, the title, ideas, notes, saved search images, and any drawn cover. Personal uploads stay private.')) {
+    if (!window.confirm('Post "' + snapshot.title + '" to Community? Anyone can view your display name, the title, ideas, notes, saved images (including personal uploads), and the cover.')) {
       postStatus.hidden = true;
       return;
     }

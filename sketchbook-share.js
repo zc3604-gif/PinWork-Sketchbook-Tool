@@ -8,7 +8,7 @@ function safeWebUrl(value) {
   return '';
 }
 
-export function renderSnapshot(book, doc = document) {
+export function renderSnapshot(book, doc = document, includeUploads = doc !== document) {
   if (!book || typeof book.title !== 'string' || !Array.isArray(book.ideas) || !Array.isArray(book.images)) {
     throw Error('Invalid sketchbook snapshot');
   }
@@ -29,7 +29,7 @@ export function renderSnapshot(book, doc = document) {
   }
   const images = doc.querySelector('.shared-images');
   for (const image of book.images) {
-    const uploaded = doc !== document && image?.uploaded === true;
+    const uploaded = includeUploads && image?.uploaded === true;
     const thumbnail = uploaded && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(image.thumbnail)
       ? image.thumbnail
       : safeWebUrl(image?.thumbnail);
@@ -117,7 +117,7 @@ async function loadSnapshot() {
       book = JSON.parse(data);
     }
     if (version !== loadVersion) return;
-    renderSnapshot(book);
+    renderSnapshot(book, document, postId !== null);
     status.textContent = 'Read-only snapshot';
   } catch (error) {
     if (version !== loadVersion) return;
