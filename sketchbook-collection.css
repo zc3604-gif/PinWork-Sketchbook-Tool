@@ -157,9 +157,18 @@
   transform: translate(-50%, -50%);
   white-space: nowrap;
   color: #5c5c5c;
-  cursor: default;
+  cursor: pointer;
 }
 .cover-design span { font-size: 16px; line-height: 1; }
+.cover-front:has(svg) { overflow: hidden; }
+.cover-front svg { display: block; width: 100%; height: 100%; }
+.collection-embedded .has-cover-design .cover-design {
+  top: auto;
+  bottom: 16px;
+  transform: translateX(-50%);
+  background: #fff;
+  border: 1px solid var(--border);
+}
 
 
 .notebook-window-actions {

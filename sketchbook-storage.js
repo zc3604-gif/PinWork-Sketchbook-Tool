@@ -156,7 +156,14 @@ export const sketchbookStorage = (() => {
   function save(book) {
     if (isDeleted(book.id)) return false;
     const existing = read().find(entry => entry.id === book.id);
-    return write({ ...book, images: existing?.images ?? book.images ?? [] });
+    const saved = { ...book, images: existing?.images ?? book.images ?? [] };
+    if (existing?.coverSeed !== undefined) saved.coverSeed = existing.coverSeed;
+    return write(saved);
+  }
+
+  function setCover(id, coverSeed) {
+    const book = list().find(entry => entry.id === id);
+    return Boolean(book && write({ ...book, coverSeed }));
   }
 
   function remove(id) {
@@ -211,7 +218,7 @@ export const sketchbookStorage = (() => {
     try { return localStorage.getItem(lastOpenedKey); } catch { return null; }
   }
 
-  return { initialize, isStorageEvent, read, save, create, remove, isDeleted, list, addImage, placeImage, removeImage, remember, lastOpened };
+  return { initialize, isStorageEvent, read, save, setCover, create, remove, isDeleted, list, addImage, placeImage, removeImage, remember, lastOpened };
 })();
 
 await sketchbookStorage.initialize();

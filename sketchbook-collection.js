@@ -26,8 +26,33 @@ shareButton.addEventListener('click', async () => {
       ({ title, thumbnail, source, credit, license, licenseUrl })),
   };
   const url = new URL('./sketchbook-share.html', location.href);
-  url.hash = new URLSearchParams({ book: JSON.stringify(snapshot) }).toString();
   sharePanel.hidden = false;
+  shareField.hidden = true;
+  shareField.value = '';
+  shareStatus.textContent = 'Creating share link…';
+  shareButton.disabled = true;
+  try {
+    const { auth, db } = await import('./firebase.js');
+    await auth.authStateReady();
+    const user = auth.currentUser;
+    if (user) {
+      const { addDoc, collection } = await import('https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js');
+      const shared = await addDoc(collection(db, 'sharedSketchbooks'), {
+        ownerId: user.uid,
+        book: JSON.parse(JSON.stringify(snapshot)),
+      });
+      url.searchParams.set('id', shared.id);
+    } else {
+      url.hash = new URLSearchParams({ book: JSON.stringify(snapshot) }).toString();
+    }
+  } catch (error) {
+    console.error('Could not create sketchbook link.', error);
+    if (sharedBookId === book.id) shareStatus.textContent = 'Could not create a share link. Try again.';
+    return;
+  } finally {
+    shareButton.disabled = false;
+  }
+  if (!notebookWindow.open || sharedBookId !== book.id) return;
   shareField.hidden = url.href.length > 16000;
   if (shareField.hidden) {
     shareStatus.textContent = 'This sketchbook is too large for a share link.';
@@ -85,11 +110,81 @@ function filterBooks() {
   status.hidden = matches > 0;
 }
 
+function geometricCover(seed) {
+  const svgNamespace = 'http://www.w3.org/2000/svg';
+  function element(tag, attributes) {
+    const node = document.createElementNS(svgNamespace, tag);
+    for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+    return node;
+  }
+
+  // A saved seed reproduces the same shapes on every device.
+  let state = seed;
+  function random(min, max) {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return min + (state / 2 ** 32) * (max - min);
+  }
+
+  const svg = element('svg', {
+    viewBox: '0 0 272 419',
+    'aria-hidden': 'true',
+    fill: 'none',
+    stroke: '#000',
+    'stroke-linejoin': 'round',
+  });
+  const count = Math.floor(random(6, 11));
+
+  for (let i = 0; i < count; i++) {
+    const x = random(35, 237);
+    const y = random(35, 384);
+    const radius = random(14, 67);
+    const distortion = random(0.55, 1.45);
+    const transform = 'translate(' + x + ' ' + y + ') rotate(' + random(-180, 180) +
+      ') skewX(' + random(-25, 25) + ')';
+    const attributes = { transform, 'stroke-width': random(1, 3.2) };
+    const shape = Math.floor(random(0, 3));
+    if (shape === 0) {
+      svg.append(element('ellipse', { ...attributes, rx: radius, ry: radius * distortion }));
+    } else if (shape === 1) {
+      svg.append(element('rect', {
+        ...attributes, x: -radius, y: -radius * distortion, width: 2 * radius,
+        height: 2 * radius * distortion, rx: random(0, 12),
+      }));
+    } else {
+      const sides = Math.floor(random(3, 8));
+      const points = Array.from({ length: sides }, (_, index) => {
+        const angle = index * 2 * Math.PI / sides;
+        const length = radius * random(0.65, 1.25);
+        return [Math.cos(angle) * length, Math.sin(angle) * length * distortion].join(',');
+      });
+      svg.append(element('polygon', { ...attributes, points: points.join(' ') }));
+    }
+  }
+  return svg;
+}
+
 function addBook(book, { alternatePencil = false } = {}) {
   let title = book.title;
   const card = template.content.firstElementChild.cloneNode(true);
   const name = card.querySelector('.cover-name');
   const edit = card.querySelector('.cover-edit');
+  const cover = card.querySelector('.cover-front');
+  const coverButton = card.querySelector('.cover-design');
+
+  function showCover(seed) {
+    cover.replaceChildren(geometricCover(seed));
+    card.classList.add('has-cover-design');
+    coverButton.lastChild.nodeValue = ' Shuffle Cover';
+  }
+
+  if (Number.isInteger(book.coverSeed)) showCover(book.coverSeed);
+  if (isEmbedded) {
+    coverButton.disabled = false;
+    coverButton.addEventListener('click', () => {
+      const seed = Math.floor(Math.random() * 2 ** 32);
+      if (sketchbookStorage.setCover(book.id, seed)) showCover(seed);
+    });
+  }
   name.value = title;
   const open = card.querySelector('.cover-action');
   open.setAttribute('aria-label', 'Open ' + title);
