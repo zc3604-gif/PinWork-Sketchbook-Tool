@@ -300,8 +300,8 @@
   color: #5c5c5c;
   font-size: 18px;
 }
-.left-notes > .sketchbook-delete-page { left: 16px; }
-.right-notes > .sketchbook-delete-page { right: 16px; }
+.left-notes > .sketchbook-delete-page { left: 32px; }
+.right-notes > .sketchbook-delete-page { right: 32px; }
 .sketchbook-delete-page:disabled { visibility: hidden; }
 @media (max-width: 700px) {
   .sketchbook-delete-page { top: -25px; }
