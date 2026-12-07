@@ -1,4 +1,5 @@
 import { loadCommunityStore } from './community-posts.js';
+import { setupCoverDrawing } from './cover-drawing.js';
 import { renderSnapshot } from './sketchbook-share.js';
 import { sketchbookStorage } from './sketchbook-storage.js';
 
@@ -10,6 +11,7 @@ const search = document.querySelector('.collection-search');
 const status = document.querySelector('.collection-status');
 const notebookWindow = document.querySelector('.notebook-window');
 const notebookEditor = notebookWindow.querySelector('.notebook-window-editor');
+const bindDrawingCover = setupCoverDrawing();
 
 const shareButton = document.querySelector('#share-sketchbook');
 const sharePanel = document.querySelector('.notebook-share-link');
@@ -200,6 +202,7 @@ function addBook(book, { alternatePencil = false } = {}) {
   const card = template.content.firstElementChild.cloneNode(true);
   const name = card.querySelector('.cover-name');
   const edit = card.querySelector('.cover-edit');
+  bindDrawingCover(card, book);
   name.value = title;
   const open = card.querySelector('.cover-action');
   open.setAttribute('aria-label', 'Open ' + title);

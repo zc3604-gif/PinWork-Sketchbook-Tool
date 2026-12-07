@@ -157,8 +157,18 @@ export const sketchbookStorage = (() => {
     if (isDeleted(book.id)) return false;
     const existing = read().find(entry => entry.id === book.id);
     const saved = { ...book, images: (imagesChanged ? book.images : existing?.images ?? book.images) ?? [] };
+    delete saved.coverSeed;
+    if (existing?.coverDrawing) saved.coverDrawing = existing.coverDrawing;
     if (!pageCountChanged && existing?.minimumPages !== undefined) saved.minimumPages = existing.minimumPages;
     return write(saved);
+  }
+
+  function saveCoverDrawing(id, drawing) {
+    const book = list().find(entry => entry.id === id);
+    if (!book) return false;
+    const updated = { ...book, coverDrawing: drawing };
+    if (new TextEncoder().encode(JSON.stringify(updated)).byteLength > 700_000) return false;
+    return write(updated);
   }
 
   function remove(id) {
@@ -230,7 +240,7 @@ export const sketchbookStorage = (() => {
     try { return localStorage.getItem(lastOpenedKey); } catch { return null; }
   }
 
-  return { initialize, isStorageEvent, read, save, create, remove, isDeleted, list, addImage, addUploads, placeImage, removeImage, remember, lastOpened };
+  return { initialize, isStorageEvent, read, save, saveCoverDrawing, create, remove, isDeleted, list, addImage, addUploads, placeImage, removeImage, remember, lastOpened };
 })();
 
 await sketchbookStorage.initialize();

@@ -77,6 +77,21 @@
       <p class="notebook-share-status" role="status"></p>
     </div>
   </dialog>
+  <dialog class="cover-drawing-dialog" aria-labelledby="cover-drawing-title">
+    <h2 id="cover-drawing-title">Draw Your Own Cover</h2>
+    <div class="cover-drawing-board"></div>
+    <label class="cover-brush">
+      <span>Brush size</span>
+      <input type="range" min="10" max="50" value="10" step="1">
+      <output>10 px</output>
+    </label>
+    <p class="cover-drawing-status" role="status" hidden></p>
+    <div class="cover-drawing-actions">
+      <button class="pill" type="button" data-clear-cover>Clear</button>
+      <button class="pill" type="button" data-cancel-cover>Cancel</button>
+      <button class="pill" type="button" data-save-cover>Save Cover</button>
+    </div>
+  </dialog>
   <template id="notebook-template">
     <article class="closed-book">
       <div class="closed-cover">
@@ -84,6 +99,7 @@
         <img class="cover-edge" src="./assets/collection/PageEdgeOuter.svg" alt="">
         <span class="cover-front"></span>
         <button type="button" class="cover-action"></button>
+        <button type="button" class="pill cover-drawing-open">+ Add Cover</button>
         <button type="button" class="cover-delete" aria-label="Delete sketchbook" title="Delete sketchbook">×</button>
       </div>
       <div class="cover-caption">
