@@ -77,21 +77,28 @@
   text-align: center;
 }
 .book-title:focus { outline: 0; }
-.sketchbook-upload { position: absolute; right: 26px; bottom: calc(100% + 4px); width: max-content; }
-.sketchbook-upload label { display: inline-block; padding: 4px 10px; white-space: nowrap; }
+.sketchbook-upload { position: relative; min-width: 0; }
+.sketchbook-upload label {
+  display: grid;
+  height: 100%;
+  place-items: center;
+  color: #5c5c5c;
+  font: 400 26px/1 system-ui, sans-serif;
+}
 .sketchbook-upload input { position: absolute; width: 1px; height: 1px; padding: 0; clip-path: inset(50%); }
-.sketchbook-upload:focus-within label { outline: 2px solid #555; outline-offset: 4px; }
+.sketchbook-upload:focus-within label { outline: 2px solid #555; outline-offset: -2px; }
 .sketchbook-upload-status {
   position: absolute;
-  right: 0;
-  bottom: 100%;
-  width: max-content;
-  max-width: 220px;
-  margin: 0 0 4px;
-  padding: 4px 8px;
-  font-size: 12px;
+  inset: auto 4px 4px;
+  margin: 0;
+  padding: 2px 4px;
+  font-size: 11px;
+  line-height: 1.15;
+  text-align: center;
   color: #5c5c5c;
   background: #fff;
+  border-radius: 4px;
+  pointer-events: none;
 }
 .sketchbook label[for] { cursor: pointer; }
 .sketchbook-pages {
@@ -345,15 +352,17 @@
 @media (hover: none) {
   .sketchbook-image-delete { opacity: 1; pointer-events: auto; }
 }
-.sketchbook-saved-image img {
+.sketchbook-saved-image img,
+.sketchbook-upload label {
   width: 100%;
   height: 110px;
   border-radius: 10px;
   background: var(--surface);
-  object-fit: cover;
 }
+.sketchbook-saved-image img { object-fit: cover; }
+.sketchbook-upload label:hover { background: #e4e4e4; }
 @media (max-width: 700px) {
-  .sketchbook-saved-image img { height: 86px; }
+  .sketchbook-saved-image img, .sketchbook-upload label { height: 86px; }
 }
 
 .sketchbook-idea-heading { display: flex; align-items: center; gap: 8px; }

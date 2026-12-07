@@ -184,6 +184,7 @@ function saveCurrentBook(options) {
 titleField.addEventListener('input', saveCurrentBook);
 
 const uploadInput = document.querySelector('#sketchbook-upload-input');
+const uploadTile = uploadInput.closest('.sketchbook-upload');
 const uploadStatus = document.querySelector('.sketchbook-upload-status');
 
 async function imageThumbnail(file) {
@@ -617,10 +618,10 @@ function paginateSketchbook(edited, newIdea) {
     return tile;
   }
 
-  function placeImageRow(images) {
+  function placeImageRow(tiles) {
     const row = document.createElement('li');
     row.className = 'sketchbook-image-row';
-    row.append(...images.map(createImageTile));
+    row.append(...tiles);
 
     const page = pages[pageIndex];
     page.append(row);
@@ -635,8 +636,10 @@ function paginateSketchbook(edited, newIdea) {
   let galleryPlaced = false;
 
   function placeImageGallery() {
-    for (let index = 0; index < gridImages.length; index += 2) {
-      placeImageRow(gridImages.slice(index, index + 2));
+    uploadTile.hidden = false;
+    const tiles = [...gridImages.map(createImageTile), uploadTile];
+    for (let index = 0; index < tiles.length; index += 2) {
+      placeImageRow(tiles.slice(index, index + 2));
     }
     galleryPlaced = true;
   }
