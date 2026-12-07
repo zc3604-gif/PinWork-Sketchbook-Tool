@@ -61,59 +61,102 @@ function placeSavedImage(imageId, page, x, y, tileHeight) {
   sketchbook.querySelector('[data-image-id="' + CSS.escape(imageId) + '"]')?.focus({ preventScroll: true });
 }
 
+let imageDrag;
+let blockedImageClick;
+
+function clearImageDrag() {
+  if (!imageDrag) return;
+  clearTimeout(imageDrag.turnTimer);
+  imageDrag.preview?.remove();
+  imageDrag = undefined;
+}
+
+function turnAtDragEdge(drag) {
+  const visibleSpread = sketchbook.querySelector('.sketchbook-pages:not([hidden])');
+  if (!visibleSpread) return;
+  const bounds = visibleSpread.getBoundingClientRect();
+  const direction = drag.clientY < bounds.top || drag.clientY > bounds.bottom
+    ? 0
+    : drag.clientX < bounds.left ? 1 : drag.clientX > bounds.right ? -1 : 0;
+  if (direction !== drag.direction) {
+    clearTimeout(drag.turnTimer);
+    drag.turnTimer = undefined;
+    drag.direction = direction;
+  }
+  if (!direction || drag.turnTimer !== undefined || (direction > 0 ? next.disabled : back.disabled)) return;
+
+  drag.turnTimer = setTimeout(() => {
+    drag.turnTimer = undefined;
+    if (imageDrag !== drag) return;
+    showSpread(activeSpread + direction);
+    turnAtDragEdge(drag);
+  }, 550);
+}
+
+window.addEventListener('pointermove', event => {
+  const drag = imageDrag;
+  if (drag?.pointerId !== event.pointerId) return;
+  if (!drag.preview) {
+    if (Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < 6) return;
+    // Keep pointer capture on the editor when the source page is hidden.
+    sketchbook.setPointerCapture(event.pointerId);
+    drag.preview = drag.tile.cloneNode(true);
+    drag.preview.classList.remove('is-positioned');
+    drag.preview.classList.add('sketchbook-image-drag-preview');
+    drag.preview.inert = true;
+    drag.preview.style.width = drag.width + 'px';
+    document.body.append(drag.preview);
+    blockedImageClick = drag.link;
+  }
+  drag.clientX = event.clientX;
+  drag.clientY = event.clientY;
+  drag.preview.style.left = drag.clientX - drag.offsetX + 'px';
+  drag.preview.style.top = drag.clientY - drag.offsetY + 'px';
+  turnAtDragEdge(drag);
+});
+
+window.addEventListener('pointerup', event => {
+  const drag = imageDrag;
+  if (drag?.pointerId !== event.pointerId) return;
+  clearImageDrag();
+  if (!drag.preview || drag.bookId !== currentBook.id) return;
+
+  const page = [...sketchbook.querySelectorAll('.sketchbook-pages:not([hidden]) :is(.left-notes, .right-notes):not([inert])')]
+    .find(element => {
+      const bounds = element.getBoundingClientRect();
+      return event.clientX >= bounds.left && event.clientX <= bounds.right &&
+        event.clientY >= bounds.top && event.clientY <= bounds.bottom;
+    });
+  if (page) placeSavedImage(drag.imageId, page, event.clientX - drag.offsetX, event.clientY - drag.offsetY, drag.height);
+});
+
+window.addEventListener('pointercancel', event => {
+  if (imageDrag?.pointerId === event.pointerId) clearImageDrag();
+});
+sketchbook.addEventListener('lostpointercapture', event => {
+  if (event.target === sketchbook && imageDrag?.pointerId === event.pointerId) clearImageDrag();
+});
+window.addEventListener('blur', clearImageDrag);
+
 function enableImagePlacement(link, tile, image) {
-  let drag;
-  let suppressClick = false;
   link.draggable = false;
   link.dataset.imageId = image.id;
   link.setAttribute('aria-keyshortcuts', 'Alt+ArrowLeft Alt+ArrowRight Alt+ArrowUp Alt+ArrowDown');
 
   link.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || event.button !== 0) return;
-    suppressClick = false;
+    if (!event.isPrimary || event.button !== 0 || imageDrag) return;
+    blockedImageClick = undefined;
     const bounds = tile.getBoundingClientRect();
-    drag = {
-      id: event.pointerId, startX: event.clientX, startY: event.clientY,
+    imageDrag = {
+      pointerId: event.pointerId, imageId: image.id, bookId: currentBook.id, link, tile,
+      startX: event.clientX, startY: event.clientY,
       offsetX: event.clientX - bounds.left, offsetY: event.clientY - bounds.top,
       width: bounds.width, height: bounds.height,
     };
-    link.setPointerCapture(event.pointerId);
-  });
-  link.addEventListener('pointermove', event => {
-    if (drag?.id !== event.pointerId) return;
-    if (!drag.preview) {
-      if (Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < 6) return;
-      drag.preview = tile.cloneNode(true);
-      drag.preview.classList.remove('is-positioned');
-      drag.preview.classList.add('sketchbook-image-drag-preview');
-      drag.preview.inert = true;
-      drag.preview.style.width = drag.width + 'px';
-      document.body.append(drag.preview);
-      suppressClick = true;
-    }
-    drag.preview.style.left = event.clientX - drag.offsetX + 'px';
-    drag.preview.style.top = event.clientY - drag.offsetY + 'px';
-  });
-  link.addEventListener('lostpointercapture', () => {
-    drag?.preview?.remove();
-    drag = undefined;
-  });
-  link.addEventListener('pointerup', event => {
-    if (drag?.id !== event.pointerId || !drag.preview) return;
-    const { offsetX, offsetY, height } = drag;
-    const page = [...sketchbook.querySelectorAll('.sketchbook-pages:not([hidden]) :is(.left-notes, .right-notes):not([inert])')]
-      .find(element => {
-        const bounds = element.getBoundingClientRect();
-        return event.clientX >= bounds.left && event.clientX <= bounds.right &&
-          event.clientY >= bounds.top && event.clientY <= bounds.bottom;
-      });
-    drag.preview.remove();
-    drag = undefined;
-    if (page) placeSavedImage(image.id, page, event.clientX - offsetX, event.clientY - offsetY, height);
   });
   link.addEventListener('click', event => {
-    if (!suppressClick) return;
-    suppressClick = false;
+    if (!event.detail || blockedImageClick !== link) return;
+    blockedImageClick = undefined;
     event.preventDefault();
   });
   link.addEventListener('keydown', event => {
