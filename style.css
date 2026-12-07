@@ -114,7 +114,7 @@ img { display: block; }
 }
 .outline { position: absolute; height: calc(100% - 31.27px); border: 1.5px solid var(--border); border-radius: 32px; pointer-events: none; }
 .outline-back { inset: 0 2.139% auto; }
-.outline-middle { inset: 15.63px 1.07% auto; }
+.outline-middle { inset: 15.63px 1.07% auto; background: #fff; }
 .outline-front { inset: 31.27px 0 auto; background: #fff; }
 .stack > .pin-image, .stack > .stack-copy { position: relative; z-index: 1; }
 .stack .pin-image { width: min(410.113px, 100%); }
