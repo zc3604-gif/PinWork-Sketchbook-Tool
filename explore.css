@@ -77,11 +77,22 @@
   text-align: center;
 }
 .book-title:focus { outline: 0; }
-.sketchbook-upload { position: relative; margin: -18px 0 14px; text-align: center; }
-.sketchbook-upload label { display: inline-block; }
+.sketchbook-upload { position: absolute; right: 26px; bottom: calc(100% + 4px); width: max-content; }
+.sketchbook-upload label { display: inline-block; padding: 4px 10px; white-space: nowrap; }
 .sketchbook-upload input { position: absolute; width: 1px; height: 1px; padding: 0; clip-path: inset(50%); }
 .sketchbook-upload:focus-within label { outline: 2px solid #555; outline-offset: 4px; }
-.sketchbook-upload-status { margin: 8px 0 0; font-size: 12px; color: #5c5c5c; }
+.sketchbook-upload-status {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  width: max-content;
+  max-width: 220px;
+  margin: 0 0 4px;
+  padding: 4px 8px;
+  font-size: 12px;
+  color: #5c5c5c;
+  background: #fff;
+}
 .sketchbook label[for] { cursor: pointer; }
 .sketchbook-pages {
   position: relative;
@@ -203,7 +214,7 @@
 .sketchbook-turns button { padding: 4px 8px; font-size: 12px; }
 .sketchbook-turns .sketchbook-back:disabled { visibility: hidden; }
 .sketchbook-next:disabled { color: #a6a6a6; cursor: default; }
-.sketchbook-forward { display: flex; align-items: center; gap: 2px; }
+.sketchbook-forward { position: relative; display: flex; align-items: center; gap: 2px; }
 .sketchbook-turns .sketchbook-add-page {
   width: 24px;
   height: 24px;
@@ -348,26 +359,6 @@
 .pinimage-embedded-editor .back-to-collection { display: none; }
 .pinimage-embedded-editor .explore-main { min-height: 0; padding: 12px 0 0; }
 .pinimage-embedded-editor .sketchbook { margin-top: 0; transform: none; }
-.pinimage-embedded-editor .sketchbook-upload {
-  position: absolute;
-  bottom: 6px;
-  left: 50%;
-  z-index: 2;
-  margin: 0;
-  transform: translateX(-50%);
-}
-.pinimage-embedded-editor .sketchbook-upload label { padding: 4px 10px; white-space: nowrap; }
-.pinimage-embedded-editor .sketchbook-upload-status {
-  position: absolute;
-  bottom: 100%;
-  left: 50%;
-  width: max-content;
-  max-width: 220px;
-  transform: translateX(-50%);
-  padding: 4px 8px;
-  background: #fff;
-}
-
 .collection-popup-editor .sketchbook-heading { display: none; }
 .collection-popup-editor .explore-main { padding: 0; }
 
