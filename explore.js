@@ -510,6 +510,7 @@ function createIdeaTitle(idea) {
     }
     const key = 'custom:' + crypto.randomUUID();
     const customIdea = { key, title: 'Untitled idea', text: '', afterImageCount: idea.afterImageCount ?? 0 };
+    if (Number.isSafeInteger(idea.pinnedPage)) customIdea.pinnedPage = idea.pinnedPage;
     const entries = [...selectedIdeas];
     const index = entries.findIndex(([, entry]) => entry === idea);
     entries.splice(index + 1, 0, [key, customIdea]);
@@ -533,22 +534,11 @@ sketchbook.addEventListener('dblclick', event => {
   const startPage = pages.indexOf(page);
   if (startPage < 0 || startPage >= usablePageCount || page.inert) return;
 
-  // Keep new page ideas ahead of ideas already laid out on later pages.
-  const followingIdea = pages.slice(startPage + 1)
-    .flatMap(later => [...later.querySelectorAll('.sketchbook-idea-title')])
-    .map(title => ideaTitles.get(title))
-    .find(idea => idea && !idea.isDemo);
-  const previous = [...selectedIdeas];
-  const insertAt = followingIdea ? previous.findIndex(([, idea]) => idea === followingIdea) : -1;
   const key = 'custom:' + crypto.randomUUID();
-  const idea = { key, title: 'Untitled idea', text: '', startPage };
-  const entries = [...previous];
-  entries.splice(insertAt < 0 ? entries.length : insertAt, 0, [key, idea]);
-  selectedIdeas.clear();
-  for (const [id, entry] of entries) selectedIdeas.set(id, entry);
+  const idea = { key, title: 'Untitled idea', text: '', pinnedPage: startPage };
+  selectedIdeas.set(key, idea);
   if (!saveCurrentBook()) {
-    selectedIdeas.clear();
-    for (const [id, entry] of previous) selectedIdeas.set(id, entry);
+    selectedIdeas.delete(key);
     currentBook.ideas = [...selectedIdeas.values()];
     return;
   }
@@ -583,6 +573,7 @@ sketchbook.addEventListener('click', event => {
     const updated = { ...idea };
     if (part) updated.text = idea.text.slice(0, part.start) + idea.text.slice(part.end);
     if (updated.startPage > index) updated.startPage--;
+    if (updated.pinnedPage > index) updated.pinnedPage--;
     if (updated.afterImageCount > 0) {
       updated.afterImageCount -= images.slice(0, updated.afterImageCount)
         .filter(image => imageIds.has(image.id)).length;
@@ -623,6 +614,14 @@ function paginateSketchbook(edited, newIdea) {
   let caretField;
   let caretOffset;
   let destination;
+  const pageIdeas = new Map();
+  for (const idea of selectedIdeas.values()) {
+    if (!Number.isSafeInteger(idea.pinnedPage) || idea.pinnedPage < 0) continue;
+    const ideas = pageIdeas.get(idea.pinnedPage) ?? [];
+    ideas.push(idea);
+    pageIdeas.set(idea.pinnedPage, ideas);
+  }
+  const lastPinnedPage = Math.max(0, ...pageIdeas.keys());
 
   function ensurePage(index) {
     if (index < pages.length) return;
@@ -635,8 +634,27 @@ function paginateSketchbook(edited, newIdea) {
     }
   }
 
+  function placePageIdeas() {
+    const ideas = pageIdeas.get(pageIndex);
+    if (!ideas) return;
+    pageIdeas.delete(pageIndex);
+    for (const idea of ideas) placeIdea(idea);
+  }
+
   function nextPage() {
     ensurePage(++pageIndex);
+    placePageIdeas();
+  }
+
+  function placeFlowItem(item) {
+    while (true) {
+      const page = pages[pageIndex];
+      page.append(item);
+      if (page.children.length === 1 ||
+          item.getBoundingClientRect().bottom <= page.getBoundingClientRect().bottom) return;
+      item.remove();
+      nextPage();
+    }
   }
 
   function placeIdea(idea) {
@@ -659,12 +677,7 @@ function paginateSketchbook(edited, newIdea) {
     if (!expanded) {
       const item = document.createElement('li');
       item.append(heading);
-      const page = pages[pageIndex];
-      page.append(item);
-      if (item.getBoundingClientRect().bottom > page.getBoundingClientRect().bottom) {
-        nextPage();
-        pages[pageIndex].append(item);
-      }
+      placeFlowItem(item);
       if (idea === newIdea) destination = Math.floor(pageIndex / 2);
       if (edited?.idea === idea) caretField = edited.selectTitle ? title : toggle;
       return;
@@ -757,13 +770,7 @@ function paginateSketchbook(edited, newIdea) {
   }
 
   function placeImageRow(tiles) {
-    const row = createImageRow(tiles);
-    const page = pages[pageIndex];
-    page.append(row);
-    if (row.getBoundingClientRect().bottom > page.getBoundingClientRect().bottom) {
-      nextPage();
-      pages[pageIndex].append(row);
-    }
+    placeFlowItem(createImageRow(tiles));
   }
 
   const images = currentBook.images ?? [];
@@ -782,9 +789,11 @@ function paginateSketchbook(edited, newIdea) {
   }
 
   if (!images.length) placeImageGallery();
+  placePageIdeas();
 
   let demoIdea;
   for (const idea of selectedIdeas.values()) {
+    if (Number.isSafeInteger(idea.pinnedPage) && idea.pinnedPage >= 0) continue;
     if (idea.isDemo) {
       demoIdea = idea;
       continue;
@@ -803,6 +812,7 @@ function paginateSketchbook(edited, newIdea) {
   }
   if (!galleryPlaced) placeImageGallery();
   if (demoIdea) placeIdea(demoIdea);
+  while (pageIndex < lastPinnedPage) nextPage();
 
   usablePageCount = Math.max(currentBook.minimumPages ?? minimumSketchbookPages, pageIndex + 1);
   for (const image of images) {
