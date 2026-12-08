@@ -1,4 +1,4 @@
-import { loadCommunityStore } from './community-posts.js?v=cover-quality-2';
+import { loadCommunityStore } from './community-posts.js?v=cover-quality-3';
 
 function safeWebUrl(value) {
   try {

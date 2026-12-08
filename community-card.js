@@ -1,4 +1,4 @@
-import { communityCoverUrl, snapshotCoverMarker } from './community-posts.js?v=cover-quality-2';
+import { communityCoverUrl, snapshotCoverMarker } from './community-posts.js?v=cover-quality-3';
 
 export function sketchbookCardLink(post, store) {
   const link = document.createElement('a');
@@ -8,11 +8,11 @@ export function sketchbookCardLink(post, store) {
   cover.className = 'community-cover';
   const face = document.createElement('span');
   face.className = 'community-cover-face';
-  function showThumbnail(thumbnail) {
+  function showThumbnail(thumbnail, isSavedImage = false) {
     if (!thumbnail) return;
     const img = document.createElement('img');
     img.src = thumbnail;
-    if (thumbnail.startsWith('data:')) {
+    if (!isSavedImage && thumbnail.startsWith('data:')) {
       img.addEventListener('load', () => {
         img.classList.toggle('community-cover-drawing', img.naturalHeight > img.naturalWidth);
       });
@@ -22,7 +22,7 @@ export function sketchbookCardLink(post, store) {
     face.append(img);
   }
   if (post.thumbnail === snapshotCoverMarker) {
-    store.coverThumbnail(post.id).then(showThumbnail).catch(error => {
+    store.coverThumbnail(post.id).then(thumbnail => showThumbnail(thumbnail, true)).catch(error => {
       console.error('Could not load Community cover.', error);
     });
   } else {

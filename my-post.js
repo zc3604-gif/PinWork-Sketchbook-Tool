@@ -1,5 +1,5 @@
-import { loadCommunityStore } from './community-posts.js?v=cover-quality-2';
-import { sketchbookCardLink } from './community-card.js?v=cover-quality-2';
+import { loadCommunityStore } from './community-posts.js?v=cover-quality-3';
+import { sketchbookCardLink } from './community-card.js?v=cover-quality-3';
 
 const grid = document.querySelector('#my-post-grid');
 const status = document.querySelector('.community-status');

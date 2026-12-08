@@ -53,8 +53,8 @@ function drawnCoverThumbnail(drawing) {
 export const snapshotCoverMarker = 'snapshot-cover';
 
 function uploadedCoverUrl(value) {
-  return typeof value === 'string' && value.length <= 96_000 &&
-    /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(value) ? value : '';
+  return typeof value === 'string' && value.length <= 670_000 &&
+    /^data:image\/(?:jpeg|png|webp|gif|avif);base64,[A-Za-z0-9+/]+={0,2}$/.test(value) ? value : '';
 }
 
 export async function loadCommunityStore() {
