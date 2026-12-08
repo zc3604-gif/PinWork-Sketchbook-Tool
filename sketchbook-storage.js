@@ -30,7 +30,8 @@ export const sketchbookStorage = (() => {
       // Keep edits another PinWork tab or frame made while this query was running.
       const current = records();
       for (const book of current) {
-        if (beforeLoad.get(book.id) !== JSON.stringify(book)) {
+        // A book can be saved locally even if its first cloud write has not succeeded.
+        if (!loaded.has(book.id) || beforeLoad.get(book.id) !== JSON.stringify(book)) {
           loaded.set(book.id, book);
         } else if (hasLegacyCover(book)) {
           const saved = loaded.get(book.id);

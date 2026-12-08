@@ -48,7 +48,12 @@ postButton.addEventListener('click', async () => {
     if (!book) return;
     postStatus.textContent = 'Posting sketchbook…';
     await store.publish(snapshot, book);
-    if (notebookWindow.open && sharedBookId === id) location.href = './community.html?posted=1';
+    if (notebookWindow.open && sharedBookId === id) {
+      const link = document.createElement('a');
+      link.href = './community.html';
+      link.textContent = 'View Community';
+      postStatus.replaceChildren('Sketchbook posted. ', link);
+    }
   } catch (error) {
     console.error('Could not post sketchbook.', error);
     if (sharedBookId === id) postStatus.textContent = 'Could not post this sketchbook. Try again later.';
